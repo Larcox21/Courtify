@@ -24,13 +24,18 @@ Elige tres contraseñas demo **nuevas** (12 caracteres o más, distintas de las 
 
 ```powershell
 cd back_proyecto
-$env:DATABASE_URL = "PEGA-AQUI-LA-CADENA-DIRECTA"
-$env:DEMO_PASSWORD_ADMIN = "..."
-$env:DEMO_PASSWORD_ENCARGADO = "..."
-$env:DEMO_PASSWORD_CONSULTA = "..."
+$env:DATABASE_URL = 'PEGA-AQUI-LA-CADENA-DIRECTA'
+$env:DEMO_PASSWORD_ADMIN = '...'
+$env:DEMO_PASSWORD_ENCARGADO = '...'
+$env:DEMO_PASSWORD_CONSULTA = '...'
 pnpm db:migrate
 pnpm db:seed
 ```
+
+- Usa **comillas simples**: con comillas dobles, PowerShell trata lo que sigue a un `$` como variable (`"Clave$abc"` se vuelve `Clave`).
+- En la cadena de Neon cambia `sslmode=require` por `sslmode=verify-full`. Es el mismo nivel de seguridad que ya aplica `pg`, pero explícito, y quita su aviso "SECURITY WARNING" sobre los modos SSL. Usa esa misma cadena en Vercel.
+- Cada contraseña demo debe tener **12 caracteres o más**, o `pnpm db:seed` la rechaza.
+- Si por error pegas una cadena de conexión o una contraseña en un chat, cámbiala: en Neon, **Branches › main › Roles › Reset password**.
 
 Debe decir "Migraciones aplicadas", "Catálogo demo cargado" y "Usuarios demo creados". Las variables de `$env:` desaparecen al cerrar la terminal. Guarda las contraseñas demo en un gestor de contraseñas: son las del login de la demo.
 
