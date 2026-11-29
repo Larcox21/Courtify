@@ -1,6 +1,6 @@
 # Diagrama entidad-relación (propuesta)
 
-> **Estado: propuesta, todavía no existe en código.** Es el diseño que se implementará en la etapa 2 con Drizzle y migraciones SQL. Cuando exista el esquema real, se comparará contra este diagrama (etapa 9).
+> **Estado: aprobado el 2026-11-28; todavía no existe en código.** Es el diseño que se implementará en la etapa 2 con Drizzle y migraciones SQL. Cuando exista el esquema real, se comparará contra este diagrama (etapa 9).
 
 Base de datos PostgreSQL con **6 tablas**: 4 del negocio y 2 técnicas (sesiones y límites de intentos).
 

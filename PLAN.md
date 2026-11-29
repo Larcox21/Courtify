@@ -1,6 +1,6 @@
 # PLAN: Sistema de reservaciones (Proyecto 2, TIP-1017)
 
-> Estado: **etapa 0, preguntas respondidas (sección 10), en espera de la aprobación final.** El diagrama entidad-relación propuesto está en `docs/diagramas/er-diagrama.md`.
+> Estado: **APROBADO el 2026-11-28.** Las respuestas del equipo están en la sección 10 y el diagrama entidad-relación aprobado en `docs/diagramas/er-diagrama.md`. Siguiente: etapa 1. Si algo cambia, se edita este archivo (no se crea otra versión) y se anota en `PROGRESO.md`.
 
 ## 1. Qué vamos a construir
 

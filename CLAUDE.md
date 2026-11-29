@@ -10,6 +10,18 @@ Proyecto escolar de Introducción a las TIC (TIP-1017, Instituto Tecnológico de
 - El proyecto es de un alumno que lo expone y lo defiende; lo apoya un desarrollador. El código debe ser **simple y legible**. Al cerrar cada etapa, explica en lenguaje sencillo qué hiciste y por qué, de forma que el alumno lo entienda.
 - Archivos de control: `PLAN.md` (etapas, matriz de requisitos, módulos, decisiones) y `PROGRESO.md` (estado actual, pendientes y siguiente paso). **Léelos al iniciar cada sesión.** El prompt original está en `docs/prompt-v3-typescript-reservaciones.md`.
 
+## Sesiones (una por etapa)
+
+Cada etapa se trabaja en una sesión nueva (después de `/clear`). Al empezar:
+
+1. Lee `CLAUDE.md`, `PLAN.md` y `PROGRESO.md` y revisa el estado real del repositorio (`git status`, `git log`).
+2. Ejecuta **solo** la etapa que te pidan. Muestra primero el plan corto.
+3. Al terminar: verifica el criterio de "listo", actualiza `PROGRESO.md`, haz commit y push, explica en lenguaje sencillo qué hiciste y detente.
+
+Si una sesión se cortó a media etapa: revisa `git status` y los últimos commits, corre las pruebas y reporta qué quedó incompleto **antes** de continuar.
+
+Los diagramas Mermaid se revisan en GitHub (la vista previa de VS Code parpadea), así que haz push después de cada commit con diagramas.
+
 ## Forma de trabajar
 
 - **Plan primero, código después.** No escribas código de la aplicación hasta que estén aprobados el plan (etapa 0) y los diagramas (etapa 1).
@@ -31,7 +43,7 @@ Las herramientas y el código de ejemplo del documento (Python, Flask, SQLite) *
 - **`front_proyecto`:** Next.js (App Router) + React + Tailwind CSS + shadcn/ui. Aquí viven la landing (`/`), la PWA de reservas (`/reservar`), el panel (`/admin`) y las páginas legales.
 - **`back_proyecto`:** Express (no NestJS). La lógica de negocio y el acceso a la base de datos viven **solo** aquí.
 - **Validación y Swagger:** esquemas Zod en el back → documento OpenAPI generado desde ellos → Swagger UI en `/api/docs`. El front genera sus tipos desde ese OpenAPI (`openapi-typescript`); nunca copies tipos a mano ni importes código del back.
-- **Base de datos:** PostgreSQL en Neon, con Drizzle y migraciones SQL versionadas. Una rama o base aparte para pruebas.
+- **Base de datos:** PostgreSQL con Drizzle y migraciones SQL versionadas. En desarrollo y pruebas corre en **Docker** (`docker compose`), con una base aparte para pruebas, y el desarrollador la revisa en pgAdmin. En producción corre en **Neon**.
 - **Pruebas:** Vitest + Supertest en el back, contra Postgres real.
 
 ## Arquitectura y modularidad
@@ -46,7 +58,8 @@ Las herramientas y el código de ejemplo del documento (Python, Flask, SQLite) *
 
 ## Reglas de negocio y seguridad (obligatorias)
 
-- Tablas mínimas: `espacios`, `reservas`, `usuarios` (administradores), más las de sesiones o límites que hagan falta. Las reservas tienen estado `activa` o `cancelada`; una cancelada libera el horario.
+- Modelo aprobado (`docs/diagramas/er-diagrama.md`): `sedes`, `espacios`, `reservas`, `usuarios`, `sesiones` y `limites`. Hay dos sedes: La Bombonera (3 canchas de fútbol 7) y Liga San Andrés Cholula (4 campos de fútbol 11). Las reservas tienen estado `activa` o `cancelada`; una cancelada libera el horario. El cliente no tiene cuenta: cancela con su código y su correo.
+- Hay **máximo 3 roles**: `admin` (global, `sede_id` vacío), `encargado` (gestiona su sede) y `consulta` (solo ve su sede). Toda consulta de personal se filtra por la sede del usuario, salvo para el admin.
 - El código de ejemplo del documento **no se copia ni se traduce**. Tiene estas fallas conocidas: compara las horas como texto (con 10:00–12:00 aceptó `9:00`–11:00 encima), acepta horas invertidas y campos vacíos, y revisa el empalme e inserta en pasos separados, así que dos solicitudes simultáneas pueden pasar.
 - Guarda `fecha` como `date` y las horas como minutos enteros (`inicio_min`, `fin_min`), con un `CHECK` de rango y orden.
 - **Los empalmes se impiden en la base de datos** con `btree_gist` y la restricción `EXCLUDE` `reservas_sin_empalme` (`espacio_id =`, `fecha =`, `int4range(inicio_min, fin_min) &&`, `WHERE estado = 'activa'`), creada en una migración SQL. La API convierte el error `23P01` en un 409 "Horario no disponible". Dos reservas contiguas (10–12 y 12–13) sí son válidas.
