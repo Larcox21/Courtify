@@ -77,6 +77,8 @@
 - [ ] Con eso, cerrar la etapa 3 en este archivo.
 - [x] 2026-11-29: primer build de la API en Vercel falló con `TS2688: Cannot find type definition file for 'node'`. Causa: Vercel compila con un `tsconfig` temporal en `/tmp` que extiende el nuestro, y `types` se buscaba desde ahí. Arreglo: `typeRoots: ["./node_modules/@types"]` en `back_proyecto/tsconfig.json` (reproducido y comprobado en local). Las pruebas no se corrieron porque Docker Desktop estaba apagado; el cambio solo toca la configuración de tipos.
 - [ ] La web (`courtify`) está en otra cuenta de Vercel, ya con Root Directory `front_proyecto` y preset Next.js; le faltan `API_URL` y `SECRETO_REENVIO`.
+- [x] 2026-11-29: API desplegada en `https://courtify-six.vercel.app`: `/api/salud` responde `{"ok":true}`, `/api/docs` y `/api/openapi.json` responden 200.
+- [ ] Web `https://courtify-beta.vercel.app` responde 404 de Vercel (`X-Vercel-Error: NOT_FOUND`) en todas las rutas: el despliegue publicado no es un build de Next.js (probablemente se hizo con la configuración vieja). Falta revisar sus ajustes y hacer un despliegue nuevo.
 
 ## Pendientes para el alumno o la maestra
 
