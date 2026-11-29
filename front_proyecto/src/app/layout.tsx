@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { AvisoEscolar } from "@/components/shared/aviso-escolar";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -16,6 +17,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <AvisoEscolar />
         {children}
+        {/* Un solo Toaster para toda la web: los avisos cortos ("Código copiado", "Reserva cancelada"). */}
+        <Toaster richColors position="top-center" />
       </body>
     </html>
   );
