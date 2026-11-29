@@ -49,3 +49,8 @@ const nombresRol = { admin: "Administrador", encargado: "Encargado", consulta: "
 export function nombreRol(rol: keyof typeof nombresRol): string {
   return nombresRol[rol];
 }
+
+/** Primera letra en mayúscula, para fechas al inicio de un renglón: "lun, 30 nov" → "Lun, 30 nov". */
+export function capitalizar(texto: string): string {
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}

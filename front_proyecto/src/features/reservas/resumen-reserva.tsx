@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { dinero, fechaLarga, horario } from "@/lib/formato";
+import { capitalizar, dinero, fechaLarga, horario } from "@/lib/formato";
 import { PORCENTAJE_ANTICIPO, type Seleccion } from "./seleccion";
 
 export type DatosResumen = {
@@ -28,7 +28,7 @@ export function TarjetaResumen({ datos, titulo = "Tu reserva", children }: { dat
             <p className="text-sm text-muted-foreground">
               {datos.sede} · {datos.cancha}
               <br />
-              <span className="first-letter:uppercase">{fechaLarga(datos.fecha)}</span> ·{" "}
+              {capitalizar(fechaLarga(datos.fecha))} ·{" "}
               <span className="whitespace-nowrap">{horario(datos.seleccion.inicio_min, datos.seleccion.fin_min)}</span>
             </p>
             <dl className="space-y-1 tabular-nums">

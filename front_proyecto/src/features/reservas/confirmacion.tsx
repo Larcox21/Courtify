@@ -5,7 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { dinero, fechaLarga, horario } from "@/lib/formato";
+import { capitalizar, dinero, fechaLarga, horario } from "@/lib/formato";
 import type { ReservaCreada } from "./api";
 
 type Props = {
@@ -46,8 +46,8 @@ export function Confirmacion({ reserva, alReservarOtra }: Props) {
           <p className="font-medium">
             {resumen.sede} · {resumen.espacio}
           </p>
-          <p className="first-letter:uppercase">
-            {fechaLarga(resumen.fecha)} · {horario(resumen.inicio_min, resumen.fin_min)}
+          <p>
+            {capitalizar(fechaLarga(resumen.fecha))} · {horario(resumen.inicio_min, resumen.fin_min)}
           </p>
           <p className="mt-2 tabular-nums">Total: {dinero(reserva.total_centavos)}</p>
           <p className="tabular-nums">Anticipo simulado: {dinero(reserva.anticipo_centavos)} (no se cobró nada)</p>
