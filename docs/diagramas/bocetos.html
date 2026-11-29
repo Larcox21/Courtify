@@ -51,7 +51,7 @@
   .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; font-size: 11px; text-align: center; }
   .cal b { font-weight: 600; color: var(--gris); }
   .cal span { border: 1px solid #ccc; border-radius: 4px; padding: 5px 0; background: #fff; }
-  .cal span.off { color: #767676; background: #f1f1f1; }
+  .cal span.off { color: #5c5c5c; background: #f1f1f1; }
   .cal span.sel { background: var(--tinta); color: #fff; }
   .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .slot { border: 1.5px solid var(--gris); border-radius: 6px; padding: 7px 4px; text-align: center; font-size: 12px; background: #fff; }
@@ -68,7 +68,7 @@
   table { width: 100%; border-collapse: collapse; font-size: 11px; background: #fff; }
   th, td { border-bottom: 1px solid #ddd; padding: 7px 6px; text-align: left; }
   th { background: #f1f1f1; font-weight: 600; }
-  .est { border: 1px solid var(--gris); border-radius: 999px; padding: 1px 7px; font-size: 10px; }
+  .est { border: 1px solid var(--gris); border-radius: 999px; padding: 1px 7px; font-size: 11px; }
   .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .kpi { border: 1.5px solid #bbb; border-radius: 10px; background: #fff; padding: 10px; }
   .kpi b { display: block; font-size: 20px; }
@@ -332,7 +332,7 @@
             <div class="muted">correo@ejemplo.com · anticipo $000</div>
             <span class="btn chico" style="align-self:flex-end">Cancelar</span>
           </div>
-          <div class="caja col" style="gap:4px;opacity:.6">
+          <div class="caja col" style="gap:4px;border-style:dashed">
             <div class="fila" style="justify-content:space-between"><b>Vie 5 · 15:00–16:00</b><span class="est">cancelada</span></div>
             <div class="muted">Cancha 1 · Nombre Apellido</div>
           </div>
@@ -362,7 +362,7 @@
               <tr><th>Fecha</th><th>Horario</th><th>Cancha</th><th>Cliente</th><th>Correo</th><th>Teléfono</th><th>Total</th><th>Anticipo</th><th>Estado</th><th></th></tr>
               <tr><td>Vie 5</td><td>10:00–12:00</td><td>Cancha 1</td><td>Nombre Apellido</td><td>correo@ejemplo.com</td><td>—</td><td>$000</td><td>$000</td><td><span class="est">activa</span></td><td><span class="btn chico">Cancelar</span></td></tr>
               <tr><td>Vie 5</td><td>12:00–13:00</td><td>Cancha 2</td><td>Nombre Apellido</td><td>correo@ejemplo.com</td><td>0000000000</td><td>$000</td><td>$000</td><td><span class="est">activa</span></td><td><span class="btn chico">Cancelar</span></td></tr>
-              <tr style="opacity:.6"><td>Vie 5</td><td>15:00–16:00</td><td>Cancha 1</td><td>Nombre Apellido</td><td>correo@ejemplo.com</td><td>—</td><td>$000</td><td>$000</td><td><span class="est">cancelada</span></td><td></td></tr>
+              <tr style="color:#595959"><td>Vie 5</td><td>15:00–16:00</td><td>Cancha 1</td><td>Nombre Apellido</td><td>correo@ejemplo.com</td><td>—</td><td>$000</td><td>$000</td><td><span class="est">cancelada</span></td><td></td></tr>
             </table>
             <div class="muted">Vacío: «No hay reservas con estos filtros». Cargando: filas grises. Error: aviso con «Reintentar».</div>
           </div>
