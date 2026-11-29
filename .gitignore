@@ -46,3 +46,4 @@ docs/diagramas/*.delivery.json
 
 # Configuración local del plugin de diseño
 .impeccable/
+.hallmark/

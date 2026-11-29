@@ -4,26 +4,36 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { MensajeError } from "@/components/shared/mensaje-error";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ahoraEnMexico } from "@/lib/fecha-mx";
+import { ahoraEnMexico, sumarDias } from "@/lib/fecha-mx";
 import { obtenerSedes, type Bloque, type ReservaCreada, type Sede } from "./api";
 import { Confirmacion } from "./confirmacion";
 import { PasoDatos } from "./paso-datos";
 import { PasoElegir } from "./paso-elegir";
 import type { DatosResumen } from "./resumen-reserva";
-import { alternarBloque, totalEstimado, type Seleccion } from "./seleccion";
+import { DIAS_DE_ANTICIPACION, alternarBloque, totalEstimado, type Seleccion } from "./seleccion";
 import { useDisponibilidad } from "./use-disponibilidad";
 
 type Paso = "elegir" | "datos" | "listo";
 
 type EstadoSedes = { tipo: "cargando" } | { tipo: "error"; mensaje: string } | { tipo: "listo"; sedes: Sede[] };
 
+/** Cancha y fecha que llegan en la URL (p. ej. desde la landing). Si no sirven, se ignoran. */
+export type ReservaInicial = { canchaId?: number; fecha?: string };
+
+/** La fecha de la URL solo se usa si está entre hoy y 30 días adelante (hoy en México). */
+function fechaInicial(fecha: string | undefined): string {
+  const hoy = ahoraEnMexico().fecha;
+  const valida = fecha !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(fecha) && fecha >= hoy && fecha <= sumarDias(hoy, DIAS_DE_ANTICIPACION);
+  return valida ? fecha : hoy;
+}
+
 /** Flujo completo para reservar: elegir → datos → confirmación. */
-export function Reservar() {
+export function Reservar({ inicial = {} }: { inicial?: ReservaInicial }) {
   const [sedes, setSedes] = useState<EstadoSedes>({ tipo: "cargando" });
   const [intento, setIntento] = useState(0);
   const [sedeId, setSedeId] = useState<number | null>(null);
   const [canchaId, setCanchaId] = useState<number | null>(null);
-  const [fecha, setFecha] = useState(() => ahoraEnMexico().fecha);
+  const [fecha, setFecha] = useState(() => fechaInicial(inicial.fecha));
   const [seleccion, setSeleccion] = useState<Seleccion | null>(null);
   const [paso, setPaso] = useState<Paso>("elegir");
   const [reserva, setReserva] = useState<ReservaCreada | null>(null);
@@ -33,11 +43,13 @@ export function Reservar() {
     obtenerSedes().then((r) => {
       if (!r.ok) return setSedes({ tipo: "error", mensaje: r.mensaje });
       setSedes({ tipo: "listo", sedes: r.datos });
-      const primera = r.datos[0];
-      setSedeId(primera?.id ?? null);
-      setCanchaId(primera?.espacios[0]?.id ?? null);
+      // Si la URL trae una cancha que existe, se abre en esa; si no, en la primera.
+      const pedida = r.datos.find((s) => s.espacios.some((c) => c.id === inicial.canchaId));
+      const sede = pedida ?? r.datos[0];
+      setSedeId(sede?.id ?? null);
+      setCanchaId(pedida ? (inicial.canchaId ?? null) : (sede?.espacios[0]?.id ?? null));
     });
-  }, [intento]);
+  }, [intento, inicial.canchaId]);
 
   // Al cambiar de paso, se regresa arriba para que se vea el inicio de la pantalla nueva.
   useEffect(() => {

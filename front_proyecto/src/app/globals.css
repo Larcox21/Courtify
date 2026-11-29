@@ -1,3 +1,8 @@
+/* Hallmark · v2.0.0 · theme: sistema propio del proyecto (este archivo; el CLAUDE.md fija colores y letra aquí) · genre: editorial · job: book · shape: landing de reservas · hero: Counter (los horarios libres de hoy son la imagen) · nav: edge-aligned · footer: index columns · color: Restrained · signature: horarios libres de hoy, en vivo desde la API */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R5 V3 · weakest: V, primera landing del proyecto sin registro previo; se varió con Counter + Rows + Steps en lugar de figuras o fotos de banco */
+/* Hallmark · dismissed 58 · en la landing, la ventana de 93 palabras incluye los enlaces del pie, que son navegación y no texto corrido */
+/* Hallmark · dismissed 77 · /privacidad y /terminos son documentos largos: una columna de lectura de 35rem con títulos de 24px, sin portada ni imágenes (también 44c, 58, 59, 78 y 79 en esas dos rutas) */
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -13,12 +18,12 @@
 
   --background: oklch(0.985 0.004 150);
   --foreground: oklch(0.2 0.02 155);
-  --card: oklch(1 0 0);
+  --card: oklch(0.995 0.005 150);
   --card-foreground: oklch(0.2 0.02 155);
-  --popover: oklch(1 0 0);
+  --popover: oklch(0.995 0.005 150);
   --popover-foreground: oklch(0.2 0.02 155);
   --primary: oklch(0.46 0.12 152);
-  --primary-foreground: oklch(0.99 0 0);
+  --primary-foreground: oklch(0.99 0.005 150);
   --secondary: oklch(0.95 0.015 150);
   --secondary-foreground: oklch(0.25 0.03 155);
   --muted: oklch(0.95 0.01 150);
@@ -101,11 +106,51 @@
   html {
     @apply font-sans;
   }
+  /* Nada debe provocar desplazamiento horizontal (clip no rompe los elementos sticky). */
+  html,
+  body {
+    overflow-x: clip;
+  }
+  html {
+    scrollbar-color: var(--border) var(--background);
+  }
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
   body {
     @apply bg-background text-foreground;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+}
+
+/* Enlace de texto: subrayado visible y foco claro con teclado (no depende de hover). */
+@utility enlace {
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+  border-radius: var(--radius-sm);
+  &:hover {
+    color: var(--primary);
+  }
+  &:active {
+    opacity: 0.8;
+  }
+  &:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Si la persona pidió menos movimiento en su sistema, se apagan animaciones y transiciones. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
