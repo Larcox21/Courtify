@@ -2,7 +2,33 @@
 
 Web del sistema de reservaciones de canchas (Proyecto 2, TIP-1017): landing (`/`), reservas (`/reservar`), panel (`/admin`) y páginas legales. Toda la lógica y la base de datos viven en `back_proyecto`.
 
-> **Estado (etapa 3):** proyecto mínimo con el reenvío de `/api` hacia la API y los tipos generados desde su OpenAPI. Las pantallas llegan en la etapa 4.
+> **Estado (etapa 4):** pantallas de reserva y panel terminadas con shadcn/ui. La landing, el aviso de privacidad y los términos llegan en la etapa 5 (por ahora `/privacidad` y `/terminos` dan 404), y la PWA en la etapa 6.
+
+## Pantallas
+
+| Ruta | Para quién | Qué hace |
+|---|---|---|
+| `/reservar` | Cliente | Sede → cancha → fecha (hoy a 30 días) → horario (1 a 3 bloques) → datos → confirmación con código. El anticipo es **simulado** |
+| `/reservar/cancelar` | Cliente | Cancelar con código + correo (hasta 2 h antes) |
+| `/admin` | Personal | Login y lista de reservas: filtros, tabla en laptop, tarjetas en celular, cancelar con confirmación |
+| `/admin/reportes` | admin, encargado | Ocupación (total, por cancha y por día) e ingresos con anticipos simulados |
+| `/admin/clientes` | admin, encargado | Clientes frecuentes agrupados por correo |
+
+El rol `consulta` solo ve las reservas de su sede (sin botón Cancelar ni reportes). La API aplica los mismos permisos.
+
+## Carpetas
+
+```
+src/
+├── app/                 rutas; solo componen features
+├── features/
+│   ├── reservas/        reservar, confirmar y cancelar (cliente)
+│   ├── auth/            sesión del personal y login
+│   └── admin/           panel: reservas, reportes y clientes
+├── components/ui/       shadcn/ui (botones y campos ajustados a 44 px)
+├── components/shared/   aviso escolar, encabezado, campo con error, mensaje de error
+└── lib/                 cliente de la API, tipos generados, formato y fecha de México
+```
 
 ## Requisitos
 

@@ -226,6 +226,8 @@ Las versiones exactas se confirman con la documentación oficial al empezar cada
 
 **Instaladas en la etapa 3.** Back: `express` 5.3.0, `cookie-parser` 1.4.7, `bcryptjs` 3.0.3 y `@vercel/functions` 3.12.0 (solo para `attachDatabasePool`, que recomienda Vercel con `pg`); de desarrollo `supertest` 7.3.2 y los `@types`. **No** se instaló `@asteasolutions/zod-to-openapi`: el OpenAPI se arma con `z.toJSONSchema`, que ya trae Zod 4. Front (`create-next-app` 16.4.6): `next` 16.4.6, `react` y `react-dom` 19.3.0, `tailwindcss` 4.3.3 con `@tailwindcss/turbopack`; de desarrollo `typescript` 5.9 (Next.js compila con la API clásica de TypeScript, que la 7 ya no trae), `@types/node` 24 y `openapi-typescript` 7.13.0. `openapi-fetch` y shadcn/ui se deciden en la E4.
 
+**Instaladas en la etapa 4 (front, versiones fijas):** shadcn/ui 4.23.1 (preset Nova con Radix) que trae `radix-ui` 1.8.1, `lucide-react` 1.84.0, `class-variance-authority` 0.7.1, `cn` 0.5.2 (paquete de shadcn que reemplaza a `clsx` + `tailwind-merge`), `tw-animate-css` 1.4.0 y el paquete `shadcn` (sus estilos base); `react-day-picker` 10.0.2 (calendario), `sonner` 2.0.8 (avisos) y `openapi-fetch` 0.17.0. Se **quitaron** `next-themes` y `date-fns`, que agregó shadcn sin usarlos: el tema sigue al sistema y `react-day-picker` ya trae su propio `date-fns`.
+
 | Proyecto | Paquete | Para qué | Por qué no otra cosa |
 |---|---|---|---|
 | back | `express` | Servidor HTTP | Lo decidió el equipo; ligero |
@@ -240,10 +242,10 @@ Las versiones exactas se confirman con la documentación oficial al empezar cada
 | back (dev) | `typescript`, `tsx`, `vitest`, `supertest`, `@types/*` | Compilar, correr en local y probar | `tsx` ejecuta TS sin un paso extra de compilación |
 | back | Swagger UI | Mostrar `/api/docs` | Página HTML que carga `swagger-ui-dist` desde un CDN con versión fija: sin dependencia y evita el problema de la pantalla en blanco en Vercel |
 | front | `next`, `react`, `react-dom`, `tailwindcss` | Base de la web | Lo decidió el equipo |
-| front | shadcn/ui (copia componentes; trae Radix, `lucide-react`, `clsx`, `tailwind-merge`, `class-variance-authority`) | Componentes accesibles | Lo decidió el equipo. Solo se agregan los componentes que se usen |
+| front | shadcn/ui (copia componentes; trae Radix, `lucide-react`, `cn`, `class-variance-authority`) | Componentes accesibles | Lo decidió el equipo. Solo se agregaron los 13 que se usan |
 | front | `react-day-picker` (vía el `Calendar` de shadcn/ui) | Calendario de reserva | Viene con el componente de shadcn/ui |
-| front | `sonner` (vía shadcn/ui) | Avisos de éxito o error | Opcional; se decide en E4 |
-| front | `openapi-fetch` | Cliente pequeño que usa los tipos generados | Evita escribir a mano cada llamada; se puede reemplazar por `fetch` si no aporta |
+| front | `sonner` (vía shadcn/ui) | Avisos cortos (código copiado, reserva cancelada, horario ganado por otro) | **Se usa (E4)**, sin `next-themes` |
+| front | `openapi-fetch` | Cliente pequeño que usa los tipos generados | **Se usa (E4)**: si una ruta o un campo no coincide con la API, falla la compilación |
 | front (dev) | `openapi-typescript` | Generar los tipos del OpenAPI | Lo decidió el equipo |
 | front | Service worker | PWA | **Propuesta:** escribirlo en TS y compilarlo con `tsc` a `public/sw.js`, siguiendo la guía oficial de Next.js (sin librería). En E6 se evalúa Serwist: solo se usa si su integración con la versión actual de Next.js (Turbopack) es estable y nos ahorra código |
 

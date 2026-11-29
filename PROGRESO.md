@@ -4,7 +4,7 @@
 
 ## Etapa actual
 
-**Etapa 4 (interfaz) EN CURSO desde el 2026-11-29.** Hecho: shadcn/ui, reservar, confirmar, cancelar, login y panel completo (commits 0c01b53, eaa05cb, 3f8b386). Ya se corrió /break-ui (reporte en la conversación del 2026-11-29); falta que el equipo diga qué hallazgos corregir, aplicar los arreglos, revisar otra vez en 4 anchos, documentar y cerrar. La etapa 3 se dio por aprobada al pedir la 4. Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app>.
+**Etapa 4 (interfaz) TERMINADA el 2026-11-29. Esperando aprobación para la etapa 5.** La etapa 3 se dio por aprobada al pedir la 4. Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app>.
 
 ## Hecho
 
@@ -79,10 +79,35 @@
 - [x] IP real: se mandaron logins fallidos con IP falsas (por la web, `X-Forwarded-For` y `x-ip-visitante` = 203.0.113.7; directo a la API, `x-ip-visitante` = 198.51.100.9 con un secreto inventado). En Neon, `limites` solo tiene `login:<IP pública real del equipo>`. Eso confirma que la API no cree IP falsas y que el `SECRETO_REENVIO` coincide en los dos proyectos (si no coincidiera, por la web se anotaría la IP del servidor de Vercel).
 - [x] Pruebas: 126/126 y `typecheck` sin errores en los dos proyectos, después del cambio del `tsconfig`.
 
+### Etapa 4: interfaz (en `front_proyecto/`)
+- [x] shadcn/ui (Radix, preset Nova) con 13 componentes; botones, campos y horarios de 44 px. Colores (verde "cancha") y tipografía solo en `globals.css`; el modo oscuro sigue al sistema.
+- [x] Cliente de la API con `openapi-fetch` y los tipos generados (`src/lib/api/cliente.ts`): manda el token CSRF y convierte cualquier error, incluido "sin conexión", en un mensaje para la pantalla.
+- [x] `/reservar`: sede, cancha, calendario de hoy a 30 días (hoy en México), horarios de 1 a 3 bloques seguidos (los ocupados o pasados se ven rayados), resumen con total y anticipo simulado (barra fija abajo en celular, tercera columna en laptop), datos del cliente con errores por campo, aviso de pago simulado y confirmación con el código (se muestra una vez, botón para copiarlo).
+- [x] Si otra persona gana el horario mientras el cliente llena sus datos (409), regresa al paso 1 con aviso y recarga los horarios.
+- [x] `/reservar/cancelar`: código + correo; si no coinciden, mensaje genérico.
+- [x] `/admin`: login (mensaje genérico si falla), sesión en la cookie y token CSRF en memoria; si una llamada responde 401, vuelve al login.
+- [x] Panel de reservas: atajos Hoy, Esta semana y Próximas; filtros de fechas, sede (solo admin), cancha y estado; tabla en laptop y tarjetas en celular (dos columnas en tablet); estado "pasada"; cancelar con diálogo de confirmación.
+- [x] Reportes (ocupación total, por cancha y por día con una gráfica sencilla en CSS; anticipos simulados, total y por sede) y clientes frecuentes. El rol `consulta` no los ve ni tiene botón Cancelar.
+- [x] Estados de carga (esqueletos), vacío y error con "Reintentar" en cada lista.
+- [x] `/break-ui`: datos extremos reales (nombre de 98 caracteres, correo de 87, emoji, diacríticos, texto con `<b>`, 500 reservas). Se corrigieron 5 detalles (horario partido, cancha y sede, correos con `break-all`, columna Cliente angosta y pestaña a 320 px). El texto con HTML se muestra tal cual.
+- [x] Página temporal de inicio con enlaces a reservar, cancelar y el panel (la landing es de la etapa 5).
+
+| Criterio de "listo" (`PLAN.md` §4) | Estado |
+|---|---|
+| Flujo completo probado a 360, 768, 1024 y 1440 px | ✅ Con Chrome automatizado (scripts fuera del repositorio): reservar (pasos 1 y 2) sin desplazamiento horizontal en los 4 anchos; errores por campo, empalme 409, código y cancelación a 360 px; panel con admin en los 4 anchos (reservas, cancelar con diálogo, reportes y clientes); rol consulta; cerrar sesión; peor caso también a 320 px y en modo oscuro |
+| Estados de carga, vacío y error | ✅ En sedes, horarios, reservas del panel, reportes y clientes |
+| Pruebas existentes | ✅ 126/126 en el back; `typecheck` sin errores en los dos proyectos; `pnpm build` de la web correcto |
+
+Notas:
+- No hay pruebas automáticas del front en el repositorio (el plan solo pide Vitest + Supertest en el back). Las revisiones de pantalla se hicieron con scripts de Playwright en una carpeta temporal.
+- No se revisó en un celular real ni con un lector de pantalla real; los anchos se simularon en Chrome. Conviene que el alumno lo pruebe en su celular.
+- La tabla del panel junta en una celda fecha y horario, el cliente (nombre, correo y teléfono) y los montos, en lugar de una columna por dato como el boceto de 1440 px: así cabe desde 1024 px con el menú lateral.
+
 ## Pendiente
 
-- [ ] Etapa 4: aplicar los arreglos de `/break-ui` que apruebe el equipo (6 hallazgos de diseño: horario que se parte, cancha y sede en la tabla, correos con `break-all`, pestaña "Clientes frecuentes" a 320 px, columna Cliente angosta, día de reporte), revisar otra vez en 360/768/1024/1440 px, actualizar README/CLAUDE.md del front y cerrar.
-- [ ] La base de desarrollo tiene datos de prueba de la etapa 4: 7 reservas "peor caso" y 490 "Cliente de carga". Para quitar las de carga: `delete from reservas where cliente_nombre like 'Cliente de carga%';`
+- [ ] Aprobación de la etapa 4 por el equipo. Después, etapa 5 (landing, aviso de privacidad y términos; ver `PLAN.md`).
+- [ ] Mientras no exista la etapa 5, los enlaces a `/privacidad` y `/terminos` del formulario de reserva dan 404.
+- [ ] La base de **desarrollo** (Docker) tiene datos de prueba de la etapa 4: reservas de ejemplo, 7 "peor caso" y unas 490 "Cliente de carga". Para quitar las de carga: `delete from reservas where cliente_nombre like 'Cliente de carga%';`. Neon (producción) no se tocó.
 
 ## Pendientes para el alumno o la maestra
 
@@ -134,6 +159,14 @@
 | 2026-11-29 | `typeRoots` explícito en el `tsconfig` del back | Vercel extiende nuestro `tsconfig` desde `/tmp`; sin esto no encuentra `@types/node` |
 | 2026-11-28 | `src/lib/api/esquema.d.ts` (generado) se sube a Git | Etapa 3: Vercel compila la web sin tener que levantar la API |
 | 2026-11-28 | shadcn/ui se instala en la etapa 4 | En la etapa 3 no hay pantallas que lo usen |
+| 2026-11-29 | shadcn/ui con Radix y preset Nova; se quitan `next-themes` y `date-fns` que agregó sin usarse | Etapa 4: menos dependencias; el tema sigue al sistema |
+| 2026-11-29 | Botones, campos, días del calendario y horarios de 44 px (40 px los días en laptop, donde hay tres columnas) | Etapa 4: regla de diseño táctil de los bocetos |
+| 2026-11-29 | `openapi-fetch` + función `pedir()` que convierte todo en un `Resultado` (datos o error con mensaje) | Etapa 4: cada pantalla maneja igual los errores, incluido sin conexión |
+| 2026-11-29 | El token CSRF se guarda solo en memoria; al recargar se vuelve a pedir con `GET /api/auth/sesion` | Etapa 4: no se guarda en `localStorage` |
+| 2026-11-29 | Elegir horario: el primer toque elige un bloque; tocar otro más adelante o atrás extiende la reserva si todo lo de en medio está libre y no pasa de 3 bloques | Etapa 4: se explica fácil y respeta las reglas del negocio |
+| 2026-11-29 | Los bloques que ya empezaron dicen "no disponible" (no "ocupado") | Etapa 4: la API los marca `libre: false` igual que los reservados; decir "ocupado" sería falso |
+| 2026-11-29 | Gráfica de ocupación por día con barras de CSS, sin librería | Etapa 4: es el opcional "nivel wow"; salió barato y sin dependencias |
+| 2026-11-29 | El panel abre en "Próximas" + "Activas"; reportes y clientes en "Este mes" | Etapa 4: lo que el encargado necesita al llegar |
 
 ## Cómo ejecutar
 
@@ -161,6 +194,6 @@ pgAdmin: `localhost:5433`, usuario y contraseña del `.env`. Si una terminal no 
 
 ## Siguiente paso exacto
 
-1. El equipo revisa la web y la API desplegadas y aprueba la etapa 3.
-2. En una sesión nueva (después de `/clear`): *Lee CLAUDE.md, PLAN.md y PROGRESO.md y haz la etapa 4.*
+1. El equipo revisa las pantallas (en local o en <https://courtify-b7sw.vercel.app/reservar> y `/admin`) y aprueba la etapa 4.
+2. En una sesión nueva (después de `/clear`): *Lee CLAUDE.md, PLAN.md y PROGRESO.md y haz la etapa 5.*
 3. Cada `git push` a `main` vuelve a desplegar los dos proyectos de Vercel; en GitHub se ve el estado de cada uno (`Vercel – courtify-b7sw` y `Vercel`).
