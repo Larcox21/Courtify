@@ -58,10 +58,13 @@ export function ListaReservas({ reservas, puedeCancelar, mostrarSede, alCambiar 
                   <p className="font-medium">{capitalizar(fechaCorta(r.fecha))}</p>
                   <p>{horario(r.inicio_min, r.fin_min)}</p>
                 </TableCell>
-                <TableCell className="whitespace-normal">{cancha(r)}</TableCell>
-                <TableCell className="max-w-72 whitespace-normal">
+                <TableCell className="whitespace-normal">
+                  <p>{r.espacio.nombre}</p>
+                  {mostrarSede && <p className="text-muted-foreground">{r.sede.nombre}</p>}
+                </TableCell>
+                <TableCell className="max-w-72 min-w-48 whitespace-normal">
                   <p className="font-medium break-words">{r.cliente_nombre}</p>
-                  <p className="break-all">{r.cliente_correo}</p>
+                  <p className="wrap-anywhere">{r.cliente_correo}</p>
                   {r.cliente_telefono && <p>{r.cliente_telefono}</p>}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
@@ -85,14 +88,15 @@ export function ListaReservas({ reservas, puedeCancelar, mostrarSede, alCambiar 
               <CardContent className="space-y-1 text-sm">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-base font-semibold tabular-nums">
-                    {capitalizar(fechaCorta(r.fecha))} · {horario(r.inicio_min, r.fin_min)}
+                    {capitalizar(fechaCorta(r.fecha))} ·{" "}
+                    <span className="whitespace-nowrap">{horario(r.inicio_min, r.fin_min)}</span>
                   </p>
                   <Etiqueta estado={estado} />
                 </div>
                 <p>
                   {cancha(r)} · <span className="break-words">{r.cliente_nombre}</span>
                 </p>
-                <p className="break-all text-muted-foreground">{r.cliente_correo}</p>
+                <p className="wrap-anywhere text-muted-foreground">{r.cliente_correo}</p>
                 {r.cliente_telefono && <p className="text-muted-foreground">{r.cliente_telefono}</p>}
                 <p className="tabular-nums text-muted-foreground">
                   Total {dinero(r.total_centavos)} · anticipo {dinero(r.anticipo_centavos)}

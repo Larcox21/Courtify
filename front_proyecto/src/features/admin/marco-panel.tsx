@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 import { nombreRol } from "@/lib/formato";
 
 const secciones = [
-  { href: "/admin", etiqueta: "Reservas", soloGestion: false },
-  { href: "/admin/reportes", etiqueta: "Reportes", soloGestion: true },
-  { href: "/admin/clientes", etiqueta: "Clientes frecuentes", soloGestion: true },
+  { href: "/admin", etiqueta: "Reservas", corta: "Reservas", soloGestion: false },
+  { href: "/admin/reportes", etiqueta: "Reportes", corta: "Reportes", soloGestion: true },
+  { href: "/admin/clientes", etiqueta: "Clientes frecuentes", corta: "Clientes", soloGestion: true },
 ] as const;
 
 /**
@@ -42,7 +42,8 @@ export function MarcoPanel({ children }: { children: ReactNode }) {
             !activa && !vertical && "text-muted-foreground",
           )}
         >
-          {s.etiqueta}
+          {/* En las pestañas del celular, el nombre corto para que quepan a 320 px. */}
+          {vertical ? s.etiqueta : s.corta}
         </Link>
       );
     });

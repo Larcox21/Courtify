@@ -31,7 +31,7 @@ function Lista({ clientes }: { clientes: ClientesFrecuentes["clientes"] }) {
             {clientes.map((c) => (
               <TableRow key={c.cliente_correo}>
                 <TableCell className="max-w-56 font-medium break-words whitespace-normal">{c.cliente_nombre}</TableCell>
-                <TableCell className="max-w-64 break-all whitespace-normal">{c.cliente_correo}</TableCell>
+                <TableCell className="max-w-64 wrap-anywhere whitespace-normal">{c.cliente_correo}</TableCell>
                 <TableCell className="text-right tabular-nums">{c.reservas}</TableCell>
                 <TableCell className="text-right tabular-nums">{dinero(c.total_centavos)}</TableCell>
                 <TableCell>{capitalizar(fechaCorta(c.ultima_fecha))}</TableCell>
@@ -49,7 +49,7 @@ function Lista({ clientes }: { clientes: ClientesFrecuentes["clientes"] }) {
                   <p className="min-w-0 font-semibold break-words">{c.cliente_nombre}</p>
                   <p className="shrink-0 tabular-nums">{c.reservas === 1 ? "1 reserva" : `${c.reservas} reservas`}</p>
                 </div>
-                <p className="break-all text-muted-foreground">{c.cliente_correo}</p>
+                <p className="wrap-anywhere text-muted-foreground">{c.cliente_correo}</p>
                 <p className="text-muted-foreground tabular-nums">
                   Total {dinero(c.total_centavos)} · última: {fechaCorta(c.ultima_fecha)}
                 </p>
