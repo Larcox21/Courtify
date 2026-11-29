@@ -1,6 +1,6 @@
 # PLAN: Sistema de reservaciones (Proyecto 2, TIP-1017)
 
-> Estado: **APROBADO el 2026-11-28.** Las respuestas del equipo están en la sección 10 y el diagrama entidad-relación aprobado en `docs/diagramas/er-diagrama.md`. La etapa 1 (diseño en `docs/diagramas/`) también está aprobada. Siguiente: etapa 2. Si algo cambia, se edita este archivo (no se crea otra versión) y se anota en `PROGRESO.md`.
+> Estado: **APROBADO el 2026-11-28.** Las respuestas del equipo están en la sección 10 y el diagrama entidad-relación aprobado en `docs/diagramas/er-diagrama.md`. La etapa 1 (diseño en `docs/diagramas/`) también está aprobada. El avance por etapas está en `PROGRESO.md`. Si algo cambia, se edita este archivo (no se crea otra versión) y se anota en `PROGRESO.md`.
 
 ## 1. Qué vamos a construir
 
@@ -224,16 +224,19 @@ Las versiones exactas se confirman con la documentación oficial al empezar cada
 
 **Instaladas en la etapa 2 (versiones fijas en `back_proyecto/package.json`):** `drizzle-orm` 0.45.4, `pg` 8.23.1, `zod` 4.6.7; de desarrollo `drizzle-kit` 0.31.11, `typescript` 7.0.2, `tsx` 4.23.15, `vitest` 5.1.2, `@types/node` 24 y `@types/pg`. Se usa la versión estable de Drizzle (0.45), no la 1.0 en `rc` que muestra su guía. **No** se instaló `dotenv`: Node 24 lee el `.env` con `process.loadEnvFile`. `express` y `supertest` se instalan en la etapa 3, cuando se usen.
 
+**Instaladas en la etapa 3.** Back: `express` 5.3.0, `cookie-parser` 1.4.7, `bcryptjs` 3.0.3 y `@vercel/functions` 3.12.0 (solo para `attachDatabasePool`, que recomienda Vercel con `pg`); de desarrollo `supertest` 7.3.2 y los `@types`. **No** se instaló `@asteasolutions/zod-to-openapi`: el OpenAPI se arma con `z.toJSONSchema`, que ya trae Zod 4. Front (`create-next-app` 16.4.6): `next` 16.4.6, `react` y `react-dom` 19.3.0, `tailwindcss` 4.3.3 con `@tailwindcss/turbopack`; de desarrollo `typescript` 5.9 (Next.js compila con la API clásica de TypeScript, que la 7 ya no trae), `@types/node` 24 y `openapi-typescript` 7.13.0. `openapi-fetch` y shadcn/ui se deciden en la E4.
+
 | Proyecto | Paquete | Para qué | Por qué no otra cosa |
 |---|---|---|---|
 | back | `express` | Servidor HTTP | Lo decidió el equipo; ligero |
 | back | `zod` | Validar entradas y variables de entorno | Lo decidió el equipo; también es la fuente del OpenAPI |
-| back | `@asteasolutions/zod-to-openapi` | Generar el OpenAPI desde los esquemas Zod | Evita escribir el OpenAPI a mano. Hay que verificar que sea compatible con la versión de Zod; alternativa: el `toJSONSchema` nativo de Zod 4 |
+| back | ~~`@asteasolutions/zod-to-openapi`~~ → `z.toJSONSchema` de Zod 4 (E3) | Generar el OpenAPI desde los esquemas Zod | Viene con Zod: cero dependencias extra y siempre compatible con nuestra versión |
 | back | `drizzle-orm` + `drizzle-kit` (dev) | Consultas tipadas y migraciones SQL versionadas | Lo decidió el equipo |
 | back | Driver de Postgres: **`pg`** (decidido en E2) | Conexión con pool | Funciona igual contra Docker y contra la cadena con pool de Neon (`-pooler`); `@neondatabase/serverless` no sirve contra el Postgres local. Se verifica en Vercel en E3 |
-| back | `argon2` o `bcryptjs` | Hash de contraseñas | `bcryptjs` no necesita compilar código nativo (menos riesgo en Windows y Vercel); `argon2` es más moderno. Se decide en E3 |
+| back | **`bcryptjs`** (decidido en E3) | Hash de contraseñas | JavaScript puro: no compila código nativo en Windows ni en Vercel. Costo 10 (4 en las pruebas) |
 | back | `cookie-parser` | Leer la cookie de sesión | Express 5 no lee cookies por sí mismo |
-| back | `helmet` | Encabezados de seguridad | Una línea, cubre varias amenazas (E7) |
+| back | `helmet` | Encabezados de seguridad | Una línea, cubre varias amenazas (E7). Ojo: su CSP debe permitir el CDN de Swagger |
+| back | `@vercel/functions` | `attachDatabasePool(pool)` en Vercel | Lo recomienda la documentación de Vercel para cerrar a tiempo las conexiones de `pg` |
 | back (dev) | `typescript`, `tsx`, `vitest`, `supertest`, `@types/*` | Compilar, correr en local y probar | `tsx` ejecuta TS sin un paso extra de compilación |
 | back | Swagger UI | Mostrar `/api/docs` | Página HTML que carga `swagger-ui-dist` desde un CDN con versión fija: sin dependencia y evita el problema de la pantalla en blanco en Vercel |
 | front | `next`, `react`, `react-dom`, `tailwindcss` | Base de la web | Lo decidió el equipo |
@@ -258,9 +261,9 @@ Las versiones exactas se confirman con la documentación oficial al empezar cada
 | Sesión | Tabla `sesiones` (hash del token, usuario, expiración). Cookie `HttpOnly; Secure; SameSite=Lax; Path=/` | E3 |
 | CSRF | Token por sesión que el front envía en un encabezado en cada POST, PATCH o DELETE de admin, más una revisión de `Origin` | E3 |
 | Límite de intentos y anti-spam | Tabla `limites` (clave, ventana, conteo) en la base, porque en Vercel no hay memoria compartida | E3 |
-| **IP real a través del reenvío** | Riesgo: con `rewrites`, la API podría ver la IP del servidor de la web, o un atacante podría mandar `X-Forwarded-For` falso directo a la API. Propuesta: medirlo en el primer despliegue. Si hace falta, el front reenvía con el middleware de Next.js (que puede agregar encabezados) la IP del visitante y un secreto compartido; la API solo confía en esa IP si el secreto coincide y, si no, usa la IP que le entrega Vercel | E3 |
-| Entrada de Express en Vercel | Comprobar en la documentación vigente que Vercel reconozca `src/app.ts` con export por defecto (plan B: Render) | E3 |
-| Swagger en blanco | Archivos de Swagger UI desde un CDN con versión fija; verificar en la URL pública | E3 |
+| **IP real a través del reenvío** | **Hecho en E3:** `front_proyecto/src/proxy.ts` (el middleware de Next 16 se llama `proxy`) borra lo que mande el cliente y agrega `x-ip-visitante` + `x-reenvio-secreto`. La API (`shared/ip.ts`) solo cree esa IP si el secreto coincide; si no, en Vercel usa `x-forwarded-for` (Vercel lo sobrescribe, según su documentación) y en local la dirección de la conexión. Probado en local; falta confirmarlo en Vercel | E3 |
+| Entrada de Express en Vercel | **Confirmado en la documentación:** detecta `src/app.ts` con export por defecto y ESM. `@vercel/node` 34 compila TypeScript 7 con su modo nativo. Falta confirmarlo desplegando (plan B: Render) | E3 |
+| Swagger en blanco | **Hecho:** Swagger UI 5.36.0 desde jsDelivr con versión fija e integridad SRI. Falta verificarlo en la URL pública | E3 |
 | Rutas de admin en Swagger | Requieren sesión igual que cualquier llamada; Swagger no muestra secretos | E3, E7 |
 | Base local y de pruebas | **Hecho en E2:** PostgreSQL 18 en Docker (`back_proyecto/docker-compose.yml`), puerto **5433** (el 5432 lo ocupa un PostgreSQL nativo), bases `reservas_dev` y `reservas_test` (`DATABASE_URL_TEST`). Las pruebas migran la base de pruebas solas y la vacían antes de cada prueba. pgAdmin se conecta a `localhost:5433`. Producción: Neon | E2 |
 

@@ -4,7 +4,7 @@
 
 ## Etapa actual
 
-**Etapa 2 (base de datos y lógica) TERMINADA el 2026-11-28, pendiente de aprobación.** Existe `back_proyecto` con la base, las migraciones, los datos demo y la lógica de `espacios` y `reservas`; 71 pruebas pasan. Todavía no hay rutas HTTP ni `front_proyecto`. Siguiente: **Etapa 3**, sin empezar.
+**Etapa 3 (API, auth, reportes, Swagger, front mínimo y primer despliegue) EN CURSO.** Todo el código está hecho, probado en local y subido a GitHub (126 pruebas pasan). **Falta solo el primer despliegue de prueba**, que necesita las cuentas de Neon y Vercel del equipo: guía en `docs/despliegue.md`. La etapa 2 se dio por aprobada al pedir la 3.
 
 ## Hecho
 
@@ -51,12 +51,30 @@
 - [x] Comprobación extra: al quitar la restricción `EXCLUDE` de la base de pruebas, fallan las 7 pruebas de empalme; al restaurarla (la base de pruebas se recreó desde las migraciones), vuelven a pasar. Prueba que la base es la que impide los empalmes.
 - [x] `pnpm typecheck` sin errores.
 
+### Etapa 3: API, auth, reportes, Swagger y front mínimo
+- [x] Express 5: `src/app.ts` (export por defecto, entrada en Vercel), `src/local.ts` (`pnpm dev`, puerto 4000), manejador de errores con formato común y 500 sin detalles.
+- [x] Rutas públicas: `GET /api/salud`, `GET /api/sedes`, `GET /api/disponibilidad`, `POST /api/reservas`, `POST /api/reservas/cancelar`.
+- [x] Módulo `auth`: login con bcryptjs (mismo 401 si falla el correo o la contraseña), sesión en `sesiones` (token con hash, 8 h) y cookie `HttpOnly; Secure; SameSite=Lax`, CSRF (token por sesión + `Origin`), límites en `limites` (login 10 cada 15 min, reservar 10 por hora, cancelar 10 cada 15 min) con la IP real, permisos por rol y sede.
+- [x] Panel: `GET /api/admin/reservas` (los 3 roles, filtrado por sede) y `PATCH /api/admin/reservas/:id/cancelar` (admin y encargado, con CSRF).
+- [x] Módulo `reportes`: ocupación (por cancha y por día), ingresos (anticipos simulados) y clientes frecuentes; por defecto, el mes actual.
+- [x] Usuarios demo en el seed (`admin@`, `encargado@` y `consulta@reservas.example`), con contraseñas desde `DEMO_PASSWORD_*`. Ya están en la base de desarrollo (contraseñas aleatorias en `back_proyecto/.env`).
+- [x] OpenAPI 3.1 desde Zod (`z.toJSONSchema`) en `/api/openapi.json` y Swagger UI en `/api/docs` (CDN con versión fija e integridad).
+- [x] `front_proyecto`: Next.js 16 + Tailwind 4, reenvío de `/api/:path*` a `API_URL`, `src/proxy.ts` con la IP del visitante y el secreto, tipos generados en `src/lib/api/esquema.d.ts` y una página temporal con el aviso escolar. `pnpm build` funciona.
+- [x] Probado en local **a través de la web** (`pnpm start` en :3000 → API en :4000): salud, Swagger, login con cookie, sesión, y logout con 403 sin CSRF y 204 con CSRF. La API anotó la IP que mandó la web y rechazó una IP inventada (tanto por la web como directo).
+- [x] Pruebas: **126 pasan** (55 nuevas). `pnpm typecheck` sin errores en los dos proyectos.
+
+| Criterio de "listo" (`PLAN.md` §4) | Estado |
+|---|---|
+| La API pasa las pruebas | ✅ 126/126 (`pnpm test` en `back_proyecto`) |
+| Swagger carga en la URL pública | ⏳ Falta desplegar (en local sí carga) |
+| El login funciona a través del dominio de la web | ✅ en local (`localhost:3000`); ⏳ falta en Vercel |
+
 ## Pendiente
 
-### Etapa 3 (no empezada)
-- [ ] API Express (rutas y controladores de `espacios` y `reservas`), manejador de errores que convierte `ErrorApp` en `{ error: { codigo, mensaje } }`.
-- [ ] Módulo `auth` (usuarios del seed con contraseñas de variables de entorno, sesión, CSRF, límites) y módulo `reportes`.
-- [ ] Swagger desde los esquemas Zod, `front_proyecto` mínimo con el reenvío de `/api` y primer despliegue de prueba (ver `PLAN.md` §4).
+### Etapa 3: primer despliegue de prueba (lo hace el equipo con sus cuentas)
+- [ ] Seguir `docs/despliegue.md`: Neon (región AWS US East), migrar y sembrar desde una terminal propia, y dos proyectos en Vercel (`back_proyecto` y `front_proyecto`) con sus variables y `ORIGENES_PERMITIDOS`.
+- [ ] Pasarle a Claude **solo las dos URLs**. Claude verifica `/api/salud` y `/api/docs` por la web, el login y la sesión por la web, que el límite de intentos vea la IP real después del reenvío de Vercel y que la API compile con TypeScript 7 en Vercel.
+- [ ] Con eso, cerrar la etapa 3 en este archivo.
 
 ## Pendientes para el alumno o la maestra
 
@@ -95,26 +113,45 @@
 | 2026-11-28 | Una reserva debe empezar en un bloque exacto desde la apertura (8:00, 9:00…) y durar de 1 a 3 bloques | Etapa 2, según §10 del plan |
 | 2026-11-28 | Precio de ejemplo de fútbol 11: $900 MXN/h; direcciones marcadas "de ejemplo" | `PLAN.md` §10 dejaba el precio al seed |
 | 2026-11-28 | `CHECK` extra: el admin no tiene sede y encargado/consulta sí; `cancelada_en` existe solo si está cancelada; anticipo ≤ total | Etapa 2; refuerza el ER aprobado sin cambiar sus tablas ni columnas |
+| 2026-11-28 | Hash con `bcryptjs` (costo 10; 4 en las pruebas), no `argon2` | Etapa 3: JavaScript puro, sin compilar código nativo en Windows ni en Vercel |
+| 2026-11-28 | OpenAPI con `z.toJSONSchema` de Zod 4, sin `zod-to-openapi`. Cada módulo describe sus rutas en `*.docs.ts`; los esquemas de **respuesta** también son Zod y las pruebas validan las respuestas reales contra ellos | Etapa 3: una dependencia menos; Swagger y los tipos del front no se desfasan |
+| 2026-11-28 | Los middlewares de sesión, rol, CSRF y límites viven en el módulo `auth` (se usan por su `index.ts`), no en `shared` | Etapa 3: consultan `sesiones` y `limites`, y solo un repositorio puede consultar la base |
+| 2026-11-28 | Límites por IP: login 10 cada 15 min, reservar 10 por hora y cancelar 10 cada 15 min (ventana fija en la tabla `limites`) | Etapa 3: valores iniciales; se revisan en la E7 |
+| 2026-11-28 | Sesión de 8 h: token aleatorio en la cookie y su SHA-256 en la base; el token CSRF se guarda en `sesiones.csrf_token` | Etapa 3, según el ER |
+| 2026-11-28 | El `Origin`, si viene, debe estar en `ORIGENES_PERMITIDOS` (login, logout y cambios del panel); el token CSRF se exige en el logout y al cancelar desde el panel | Etapa 3, según `endpoints.md` |
+| 2026-11-28 | IP real: la web manda `x-ip-visitante` + `x-reenvio-secreto` desde `src/proxy.ts` y la API solo la cree con el secreto. Sin secreto: `x-forwarded-for` en Vercel; en local, la dirección de la conexión | Etapa 3; `PLAN.md` §8 |
+| 2026-11-28 | Usuarios demo con correos `@reservas.example` (dominio reservado) | Etapa 3: datos ficticios que no son de nadie |
+| 2026-11-28 | Reportes sin fechas = mes actual en México, con un máximo de 366 días. El panel lista como máximo 500 reservas | Etapa 3 |
+| 2026-11-28 | Front con TypeScript 5.9 (el back sigue en 7), sin `cacheComponents` ni ESLint de la plantilla | Etapa 3: Next.js compila con la API clásica de TypeScript; menos piezas que explicar |
+| 2026-11-28 | `src/lib/api/esquema.d.ts` (generado) se sube a Git | Etapa 3: Vercel compila la web sin tener que levantar la API |
+| 2026-11-28 | shadcn/ui se instala en la etapa 4 | En la etapa 3 no hay pantallas que lo usen |
 
 ## Cómo ejecutar
 
-Ver `back_proyecto/README.md`. Resumen:
+Ver `back_proyecto/README.md` y `front_proyecto/README.md`. Resumen:
 
 ```bash
+# API (terminal 1)
 cd back_proyecto
 pnpm install
-cp .env.example .env    # cambiar la contraseña (ya existe un .env local, no se sube a Git)
+cp .env.example .env    # ya existe un .env local (no se sube a Git)
 pnpm db:up && pnpm db:migrate && pnpm db:seed
 pnpm test
+pnpm dev                # http://localhost:4000/api/docs
+
+# Web (terminal 2)
+cd front_proyecto
+pnpm install
+cp .env.example .env.local   # ya existe uno local, con el mismo SECRETO_REENVIO que el back
+pnpm dev                     # http://localhost:3000 (reenvía /api a la API)
 ```
+
+Contraseñas demo locales: `DEMO_PASSWORD_*` en `back_proyecto/.env`. Si cambia un esquema del back: con la API corriendo, `pnpm api:tipos` en el front. Despliegue: `docs/despliegue.md`.
 
 pgAdmin: `localhost:5433`, usuario y contraseña del `.env`. Si una terminal no encuentra `docker`, hay que abrir una nueva (se abrió antes de instalar Docker Desktop).
 
 ## Siguiente paso exacto
 
-1. El desarrollador revisa y aprueba la etapa 2 (código en `back_proyecto/`, pruebas con `pnpm test`).
-2. Hacer `/clear` y pegar:
-
-```
-Lee CLAUDE.md, PLAN.md y PROGRESO.md y revisa el estado real del repositorio. Ejecuta solo la Etapa 3. Muéstrame primero el plan corto. Al terminar, verifica el criterio de "listo", actualiza PROGRESO.md, haz commit, explícame qué hiciste y detente.
-```
+1. El equipo hace el despliegue de prueba con `docs/despliegue.md` (pasos 1 a 6).
+2. En esta misma sesión (o en una nueva, sin `/clear`), pegar: *Ya desplegué. Web: https://… · API: https://… Verifica el criterio de "listo" de la etapa 3 y ciérrala.* Solo las URLs; nunca contraseñas ni cadenas de conexión.
+3. Claude verifica, corrige lo que falle del despliegue, cierra la etapa 3 aquí y se detiene. Después: aprobación y etapa 4.
