@@ -66,7 +66,7 @@
 | Criterio de "listo" (`PLAN.md` §4) | Estado |
 |---|---|
 | La API pasa las pruebas | ✅ 126/126 (`pnpm test` en `back_proyecto`) |
-| Swagger carga en la URL pública | ⏳ Falta desplegar (en local sí carga) |
+| Swagger carga en la URL pública | ✅ `https://courtify-six.vercel.app/api/docs` y por la web |
 | El login funciona a través del dominio de la web | ✅ en local (`localhost:3000`); ⏳ falta en Vercel |
 
 ## Pendiente
@@ -76,9 +76,11 @@
 - [ ] Pasarle a Claude **solo las dos URLs**. Claude verifica `/api/salud` y `/api/docs` por la web, el login y la sesión por la web, que el límite de intentos vea la IP real después del reenvío de Vercel y que la API compile con TypeScript 7 en Vercel.
 - [ ] Con eso, cerrar la etapa 3 en este archivo.
 - [x] 2026-11-29: primer build de la API en Vercel falló con `TS2688: Cannot find type definition file for 'node'`. Causa: Vercel compila con un `tsconfig` temporal en `/tmp` que extiende el nuestro, y `types` se buscaba desde ahí. Arreglo: `typeRoots: ["./node_modules/@types"]` en `back_proyecto/tsconfig.json` (reproducido y comprobado en local). Las pruebas no se corrieron porque Docker Desktop estaba apagado; el cambio solo toca la configuración de tipos.
-- [ ] La web (`courtify`) está en otra cuenta de Vercel, ya con Root Directory `front_proyecto` y preset Next.js; le faltan `API_URL` y `SECRETO_REENVIO`.
 - [x] 2026-11-29: API desplegada en `https://courtify-six.vercel.app`: `/api/salud` responde `{"ok":true}`, `/api/docs` y `/api/openapi.json` responden 200.
-- [ ] Web `https://courtify-beta.vercel.app` responde 404 de Vercel (`X-Vercel-Error: NOT_FOUND`) en todas las rutas: el despliegue publicado no es un build de Next.js (probablemente se hizo con la configuración vieja). Falta revisar sus ajustes y hacer un despliegue nuevo.
+- [x] 2026-11-29: los dos proyectos de Vercel deben estar en la cuenta del **dueño del repositorio** (`marco-alejandro`); desde otra cuenta Vercel no conecta `Larcox21/Courtify` (creaba una copia con "Initial commit" y los push no le llegaban). El intento `courtify-beta` se descarta.
+- [x] 2026-11-29: web desplegada en `https://courtify-b7sw.vercel.app`: `/` responde 200 (Next.js) y el reenvío funciona (`/api/salud` → `{"ok":true}`, `/api/docs` → Swagger). Swagger carga sus archivos del CDN (200). `/reservar` y `/admin` dan 404 a propósito: son de la etapa 4 en adelante.
+- [ ] Login por la web: respondió 403 "Origen no permitido" porque `ORIGENES_PERMITIDOS` de la API no tiene el dominio nuevo. Debe ser `https://courtify-b7sw.vercel.app,https://courtify-six.vercel.app` y redesplegar la API.
+- [ ] Después: el equipo corre el script de prueba del login (pide la contraseña sin mostrarla) y revisa en el SQL Editor de Neon que `limites` solo tenga la IP pública real (no las IP falsas 203.0.113.7 ni 198.51.100.9).
 
 ## Pendientes para el alumno o la maestra
 
