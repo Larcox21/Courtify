@@ -4,7 +4,7 @@
 
 ## Etapa actual
 
-**Etapa 4 (interfaz) EN CURSO desde el 2026-11-29.** Hecho: shadcn/ui, reservar, confirmar, cancelar, login y panel completo (commits 0c01b53, eaa05cb, 3f8b386). Falta: /break-ui, revisión final en 4 anchos, documentación y cierre. La etapa 3 se dio por aprobada al pedir la 4. Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app>.
+**Etapa 4 (interfaz) EN CURSO desde el 2026-11-29.** Hecho: shadcn/ui, reservar, confirmar, cancelar, login y panel completo (commits 0c01b53, eaa05cb, 3f8b386). Ya se corrió /break-ui (reporte en la conversación del 2026-11-29); falta que el equipo diga qué hallazgos corregir, aplicar los arreglos, revisar otra vez en 4 anchos, documentar y cerrar. La etapa 3 se dio por aprobada al pedir la 4. Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app>.
 
 ## Hecho
 
@@ -81,7 +81,8 @@
 
 ## Pendiente
 
-- [ ] Etapa 4: correr `/break-ui`, revisar otra vez en 360/768/1024/1440 px, actualizar README/CLAUDE.md del front y cerrar.
+- [ ] Etapa 4: aplicar los arreglos de `/break-ui` que apruebe el equipo (6 hallazgos de diseño: horario que se parte, cancha y sede en la tabla, correos con `break-all`, pestaña "Clientes frecuentes" a 320 px, columna Cliente angosta, día de reporte), revisar otra vez en 360/768/1024/1440 px, actualizar README/CLAUDE.md del front y cerrar.
+- [ ] La base de desarrollo tiene datos de prueba de la etapa 4: 7 reservas "peor caso" y 490 "Cliente de carga". Para quitar las de carga: `delete from reservas where cliente_nombre like 'Cliente de carga%';`
 
 ## Pendientes para el alumno o la maestra
 
