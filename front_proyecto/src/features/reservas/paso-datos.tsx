@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Campo } from "@/components/shared/campo";
 import { MensajeError } from "@/components/shared/mensaje-error";
+import { Pendiente } from "@/components/shared/pendiente";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -80,6 +81,14 @@ export function PasoDatos({ espacioId, resumen, alVolver, alCrear, alConflicto }
             <Campo id="correo" name="correo" etiqueta="Correo" type="email" placeholder="correo@ejemplo.com" autoComplete="email" maxLength={200} required error={errores.cliente_correo} />
             <Campo id="telefono" name="telefono" etiqueta="Teléfono (opcional)" type="tel" placeholder="10 dígitos" autoComplete="tel" inputMode="tel" maxLength={20} error={errores.cliente_telefono} />
           </div>
+
+          {/* Aviso de privacidad simplificado: la ley (art. 16, fr. II) lo pide donde se recaban los datos en línea. */}
+          <p className="text-sm text-muted-foreground">
+            <Pendiente>nombre del responsable</Pendiente> usa tu nombre, correo y teléfono para registrar tu reserva,
+            dejarte cancelarla y que la vea el personal de la sede; también para los reportes del panel, a lo que puedes
+            negarte. No se venden ni se usan para publicidad. Más detalles en el{" "}
+            <Link href="/privacidad" target="_blank" className="enlace">aviso de privacidad</Link>.
+          </p>
 
           <div className="space-y-1.5">
             <div className="flex items-start gap-3">
