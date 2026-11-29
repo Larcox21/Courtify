@@ -1,6 +1,6 @@
 # PLAN: Sistema de reservaciones (Proyecto 2, TIP-1017)
 
-> Estado: **borrador de la etapa 0, en espera de aprobación.** Los valores marcados como *supuesto* dependen de las preguntas abiertas (sección 10) y quedarán configurables.
+> Estado: **etapa 0, preguntas respondidas (sección 10), en espera de la aprobación final.** El diagrama entidad-relación propuesto está en `docs/diagramas/er-diagrama.md`.
 
 ## 1. Qué vamos a construir
 
@@ -102,7 +102,7 @@ Etapas: E0 plan · E1 diseño · E2 base de datos y lógica · E3 API, auth y Sw
 | Planeación: requerimientos, tablas, bocetos, cronograma y reparto de tareas | Este plan + E1 + cronograma con fechas reales | E0, E1, E9 |
 | Evaluación: casos límite | Pruebas automáticas (empalmes, horas inválidas, simultáneas) y revisión en 4 anchos de pantalla | E2, E4 |
 | Evaluación: mostrar al dueño y recoger su opinión | `[PENDIENTE: el alumno muestra el sistema al dueño y documenta su opinión]` | Alumno; se integra en E9 |
-| Práctica: software en máquina virtual | Depende de la respuesta a la pregunta 4 | Por definir |
+| Práctica: software en máquina virtual | No se pide (respuesta del equipo) | — |
 | Práctica: coloquio o exposición | Cubierta por la demo en vivo | E9 |
 | Consejo: versión mínima primero | Orden de construcción (sección 6) | Todas |
 | Consejo: Git y GitHub como evidencia | Repositorio desde E0, un commit por tarea | E0 en adelante |
@@ -191,9 +191,9 @@ Las pruebas viven junto a cada módulo (`*.test.ts`) y hay un ayudante común de
 |---|---|---|---|
 | `db` | Conexión con pool, esquema Drizzle, migraciones SQL (incluye `btree_gist` y `EXCLUDE`) y seed demo | Cliente de base de datos y esquema | todas |
 | `shared` | Configuración y variables de entorno validadas, errores HTTP comunes (409, 400, 401, 429), manejador de errores (traduce `23P01` a 409), middlewares (sesión requerida, CSRF, límite por IP), utilidades de tiempo en `America/Mexico_City` | Middlewares, errores y utilidades | — |
-| `espacios` | Lista de espacios activos con su horario, duración de bloque y precio | `obtenerEspacio`, `listarEspacios` | `espacios` |
+| `espacios` | Sedes con su horario y duración de bloque, y sus espacios activos con su precio | `obtenerEspacio`, `listarEspacios` | `sedes`, `espacios` |
 | `reservas` | Disponibilidad pública (sin datos personales), crear la reserva (validaciones + anticipo simulado + código), cancelar con código y correo, y listar, filtrar y cancelar desde el admin | Rutas públicas y de admin | `reservas` |
-| `auth` | Login con hash, sesión en la base de datos, cookie segura, token CSRF, límite de intentos, logout | Middleware "requiere admin" (vía `shared`) | `usuarios`, `sesiones`, `limites` |
+| `auth` | Login con hash, sesión en la base de datos, cookie segura, token CSRF, límite de intentos, logout y permisos por rol (`admin`, `encargado`, `consulta`) y sede | Middleware "requiere rol" (vía `shared`) | `usuarios`, `sesiones`, `limites` |
 | `reportes` | Ocupación por espacio y fecha, ingresos (anticipos simulados y total), clientes frecuentes agrupados por correo | Rutas de admin | lee `reservas`, `espacios` |
 | `docs` | Junta los esquemas Zod en un documento OpenAPI y sirve Swagger UI desde un CDN con versión fija | `/api/docs`, `/api/openapi.json` | — |
 
@@ -252,6 +252,7 @@ Las versiones exactas se confirman con la documentación oficial al empezar cada
 | Código de reserva | Código corto aleatorio (`crypto`), mostrado una sola vez al cliente; en la base se guarda su hash. Cancelar pide código + correo | E2 |
 | Zona horaria | "Hoy" y "ahora" se calculan en `America/Mexico_City` con `Intl` (sin dependencias) | E2 |
 | Clientes frecuentes | Consulta que agrupa las reservas por correo (sin una tabla extra). Si hacen falta promociones, se evalúa una tabla `clientes` | E1, E3 |
+| Sedes y roles | Tabla `sedes` (horario y bloque por sede). `usuarios.rol` ∈ {`admin`, `encargado`, `consulta`}; `sede_id` vacío solo para el admin global. Cada consulta de admin se filtra por la sede del usuario | E1, E3 |
 | Sesión | Tabla `sesiones` (hash del token, usuario, expiración). Cookie `HttpOnly; Secure; SameSite=Lax; Path=/` | E3 |
 | CSRF | Token por sesión que el front envía en un encabezado en cada POST, PATCH o DELETE de admin, más una revisión de `Origin` | E3 |
 | Límite de intentos y anti-spam | Tabla `limites` (clave, ventana, conteo) en la base, porque en Vercel no hay memoria compartida | E3 |
@@ -259,11 +260,11 @@ Las versiones exactas se confirman con la documentación oficial al empezar cada
 | Entrada de Express en Vercel | Comprobar en la documentación vigente que Vercel reconozca `src/app.ts` con export por defecto (plan B: Render) | E3 |
 | Swagger en blanco | Archivos de Swagger UI desde un CDN con versión fija; verificar en la URL pública | E3 |
 | Rutas de admin en Swagger | Requieren sesión igual que cualquier llamada; Swagger no muestra secretos | E3, E7 |
-| Base de pruebas | Rama de Neon aparte (`DATABASE_URL_TEST`); las pruebas limpian sus tablas | E2 |
+| Base local y de pruebas | PostgreSQL en Docker (`docker compose`) con dos bases: desarrollo y pruebas (`DATABASE_URL_TEST`). Las pruebas limpian sus tablas. pgAdmin se conecta al puerto publicado. Producción: Neon. Docker no aparece en el PATH de esta computadora: hay que instalarlo o usarlo desde donde ya esté | E2 |
 
 ## 9. Subir el repositorio a GitHub
 
-El documento recomienda Git y GitHub como evidencia de avance. El repositorio local ya existe (`git init`, rama `main`). Para publicarlo:
+El documento recomienda Git y GitHub como evidencia de avance. El repositorio local ya existe (`git init`, rama `main`) y **el remoto `origin` ya está enlazado**; falta el primer `git push -u origin main`. Referencia, por si hay que repetirlo:
 
 1. Decidan en qué cuenta va (ver pregunta 6) y si será **público** (la maestra lo puede ver sin invitación) o **privado** (hay que invitarla como colaboradora).
 2. Con GitHub CLI (`gh`, ya instalado en esta computadora):
@@ -281,22 +282,23 @@ El documento recomienda Git y GitHub como evidencia de avance. El repositorio lo
 
 > El nombre `reservaciones-tic` es una sugerencia. Ojo: `docs/` incluye el documento de la maestra; si el repositorio es público, confirmen que no hay problema en publicarlo.
 
-## 10. Supuestos (hasta tener respuesta)
+## 10. Respuestas del equipo (2026-11-28)
 
-Todo queda configurable (seed o variables de entorno) y se marcará como *supuesto* en el reporte.
+Todo queda configurable (seed o variables de entorno). Los datos que no vienen del negocio real se marcan como *de ejemplo* en el reporte.
 
-| Tema | Supuesto por defecto |
+| Tema | Decisión |
 |---|---|
-| Tipo de espacio | Canchas de fútbol rápido |
-| Negocio | Ficticio: "Canchas La Media Luna" (nombre provisional) |
-| Espacios | 3 canchas |
-| Horario | Todos los días, de 8:00 a 22:00 |
+| Tipo de espacio | Canchas |
+| Sedes | Dos sedes: **La Bombonera** (3 canchas de fútbol 7) y **Liga San Andrés Cholula** (4 campos de fútbol 11). Se puede agregar alguna ficticia si hace falta para la demo |
+| Horario | Todos los días, de 8:00 a 22:00 (de ejemplo, configurable por sede) |
 | Bloques | 60 min; una reserva dura de 1 a 3 bloques seguidos |
-| Precio | $400 MXN por hora (valor ficticio, no viene de un negocio real) |
+| Precio | De ejemplo: $400 MXN/h fútbol 7; el de fútbol 11 se define en el seed. Configurable por espacio |
 | Anticipo | 50 % del total, simulado |
-| Anticipación | Se puede reservar desde hoy hasta 30 días adelante; no se aceptan horarios que ya empezaron |
+| Anticipación | Desde hoy hasta 30 días adelante; no se aceptan horarios que ya empezaron |
 | Cancelación | Hasta 2 horas antes del inicio, con código + correo |
-| Datos del cliente | Nombre, correo y teléfono (opcional) |
-| Administradores | 1 cuenta creada por el seed con la contraseña de una variable de entorno |
-| Equipo y fecha | Desconocidos: el cronograma se arma cuando se sepan |
-| Máquina virtual | No se incluye hasta confirmarlo |
+| Datos del cliente | Nombre, correo y teléfono (opcional). El cliente no tiene cuenta |
+| Roles (máximo 3) | `admin` (global), `encargado` (gestiona su sede) y `consulta` (solo ve su sede; sirve como la extranet de U3). Ver `docs/diagramas/er-diagrama.md` |
+| Base de datos local | PostgreSQL en **Docker** para desarrollo y pruebas, visible desde pgAdmin. Producción sigue en Neon (gratis, sin tarjeta). La configuración de Docker se crea en la etapa 2 |
+| Cronograma y equipo | No se incluyen en el plan (el equipo lo considera irrelevante) |
+| Máquina virtual | No se pide |
+| GitHub | Remoto `origin` ya enlazado |
