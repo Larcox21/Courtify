@@ -75,6 +75,8 @@
 - [ ] Seguir `docs/despliegue.md`: Neon (región AWS US East), migrar y sembrar desde una terminal propia, y dos proyectos en Vercel (`back_proyecto` y `front_proyecto`) con sus variables y `ORIGENES_PERMITIDOS`.
 - [ ] Pasarle a Claude **solo las dos URLs**. Claude verifica `/api/salud` y `/api/docs` por la web, el login y la sesión por la web, que el límite de intentos vea la IP real después del reenvío de Vercel y que la API compile con TypeScript 7 en Vercel.
 - [ ] Con eso, cerrar la etapa 3 en este archivo.
+- [x] 2026-11-29: primer build de la API en Vercel falló con `TS2688: Cannot find type definition file for 'node'`. Causa: Vercel compila con un `tsconfig` temporal en `/tmp` que extiende el nuestro, y `types` se buscaba desde ahí. Arreglo: `typeRoots: ["./node_modules/@types"]` en `back_proyecto/tsconfig.json` (reproducido y comprobado en local). Las pruebas no se corrieron porque Docker Desktop estaba apagado; el cambio solo toca la configuración de tipos.
+- [ ] La web (`courtify`) está en otra cuenta de Vercel, ya con Root Directory `front_proyecto` y preset Next.js; le faltan `API_URL` y `SECRETO_REENVIO`.
 
 ## Pendientes para el alumno o la maestra
 
@@ -123,6 +125,7 @@
 | 2026-11-28 | Usuarios demo con correos `@reservas.example` (dominio reservado) | Etapa 3: datos ficticios que no son de nadie |
 | 2026-11-28 | Reportes sin fechas = mes actual en México, con un máximo de 366 días. El panel lista como máximo 500 reservas | Etapa 3 |
 | 2026-11-28 | Front con TypeScript 5.9 (el back sigue en 7), sin `cacheComponents` ni ESLint de la plantilla | Etapa 3: Next.js compila con la API clásica de TypeScript; menos piezas que explicar |
+| 2026-11-29 | `typeRoots` explícito en el `tsconfig` del back | Vercel extiende nuestro `tsconfig` desde `/tmp`; sin esto no encuentra `@types/node` |
 | 2026-11-28 | `src/lib/api/esquema.d.ts` (generado) se sube a Git | Etapa 3: Vercel compila la web sin tener que levantar la API |
 | 2026-11-28 | shadcn/ui se instala en la etapa 4 | En la etapa 3 no hay pantallas que lo usen |
 
