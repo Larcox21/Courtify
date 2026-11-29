@@ -1,4 +1,6 @@
-// Lo que otros módulos (y las rutas de la etapa 3) pueden usar de "reservas".
+// Lo que otros módulos (y src/app.ts) pueden usar de "reservas". No importes sus archivos internos.
 export { cancelarConCodigo, crearReserva, obtenerDisponibilidad } from "./reservas.service.js";
 export type { Bloque, ReservaCreada } from "./reservas.service.js";
-export { cancelarReservaSchema, crearReservaSchema, disponibilidadSchema } from "./reservas.schemas.js";
+export { rutasReservas } from "./reservas.routes.js";
+export * as esquemasReservas from "./reservas.schemas.js";
+export * as esquemasPanelReservas from "./reservas.admin.schemas.js";

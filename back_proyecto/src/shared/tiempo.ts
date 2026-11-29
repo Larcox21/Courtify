@@ -42,6 +42,18 @@ export function diasEntre(desde: string, hasta: string): number {
   return Math.round((Date.parse(hasta) - Date.parse(desde)) / MS_POR_DIA);
 }
 
+/** "2030-03-10" + 1 → "2030-03-11" (también cruza meses y años). */
+export function sumarDias(fecha: string, dias: number): string {
+  return new Date(Date.parse(fecha) + dias * MS_POR_DIA).toISOString().slice(0, 10);
+}
+
+/** Primer y último día del mes de `fecha`: "2030-02-14" → { desde: "2030-02-01", hasta: "2030-02-28" }. */
+export function mesDe(fecha: string): { desde: string; hasta: string } {
+  const [anio, mes] = fecha.split("-").map(Number);
+  const ultimo = new Date(Date.UTC(anio ?? 0, mes ?? 0, 0)).toISOString().slice(0, 10);
+  return { desde: `${fecha.slice(0, 7)}-01`, hasta: ultimo };
+}
+
 /** Minutos que faltan desde `ahora` hasta `fecha` a la hora `minutos` (negativo si ya pasó). */
 export function minutosHasta(ahora: MomentoLocal, fecha: string, minutos: number): number {
   return diasEntre(ahora.fecha, fecha) * MINUTOS_POR_DIA + minutos - ahora.minutos;

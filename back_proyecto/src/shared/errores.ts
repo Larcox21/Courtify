@@ -1,7 +1,7 @@
 /**
  * Error que la API sabe explicar al cliente.
  * `estado` es el código HTTP y `codigo` un nombre fijo que el front puede revisar.
- * En la etapa 3, el manejador de errores de Express lo convierte en
+ * El manejador de errores (manejador-errores.ts) lo convierte en
  * { "error": { "codigo": "...", "mensaje": "..." } }.
  */
 export class ErrorApp extends Error {
@@ -24,6 +24,18 @@ export function datosInvalidos(mensaje: string, detalles?: unknown): ErrorApp {
 
 export function noEncontrado(mensaje: string): ErrorApp {
   return new ErrorApp(404, "NO_ENCONTRADO", mensaje);
+}
+
+export function sinSesion(mensaje = "Inicia sesión para continuar"): ErrorApp {
+  return new ErrorApp(401, "SIN_SESION", mensaje);
+}
+
+export function prohibido(mensaje = "No tienes permiso para hacer esto"): ErrorApp {
+  return new ErrorApp(403, "PROHIBIDO", mensaje);
+}
+
+export function demasiadosIntentos(): ErrorApp {
+  return new ErrorApp(429, "DEMASIADOS_INTENTOS", "Demasiados intentos. Espera unos minutos y vuelve a probar.");
 }
 
 /** Código de PostgreSQL cuando una restricción EXCLUDE rechaza la fila (aquí: un empalme). */

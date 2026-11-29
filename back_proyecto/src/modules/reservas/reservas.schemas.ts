@@ -1,6 +1,6 @@
 /**
  * Qué datos acepta el módulo de reservas. Se validan SIEMPRE en el servidor
- * (la validación del navegador no basta). En la etapa 3 estos mismos esquemas generan el Swagger.
+ * (la validación del navegador no basta). Estos mismos esquemas generan el Swagger y los tipos del front.
  */
 import { z } from "zod";
 
@@ -46,6 +46,31 @@ export const cancelarReservaSchema = z.object({
   codigo: z.string().trim().min(1, "Escribe tu código de reserva").max(20),
   correo,
 });
+
+// ---- Respuestas ----
+
+export const bloqueSchema = z.object({
+  inicio_min: z.number().int(),
+  fin_min: z.number().int(),
+  libre: z.boolean().meta({ description: "false si está reservado o si ya empezó" }),
+});
+
+export const disponibilidadRespuestaSchema = z.array(bloqueSchema);
+
+export const reservaCreadaSchema = z.object({
+  codigo: z.string().meta({ description: "Se muestra UNA sola vez. Sirve para cancelar junto con el correo" }),
+  total_centavos: z.number().int(),
+  anticipo_centavos: z.number().int().meta({ description: "Anticipo SIMULADO del 50 %: no se cobra nada" }),
+  resumen: z.object({
+    sede: z.string(),
+    espacio: z.string(),
+    fecha: z.string(),
+    inicio_min: z.number().int(),
+    fin_min: z.number().int(),
+  }),
+});
+
+export const cancelacionSchema = z.object({ estado: z.literal("cancelada") });
 
 export type DisponibilidadEntrada = z.output<typeof disponibilidadSchema>;
 export type CrearReservaEntrada = z.output<typeof crearReservaSchema>;

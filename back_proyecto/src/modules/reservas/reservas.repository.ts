@@ -1,7 +1,7 @@
 /** Único archivo del módulo que consulta la tabla de reservas. Drizzle siempre usa consultas parametrizadas. */
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
 import { db } from "../../db/conexion.js";
-import { reservas } from "../../db/schema.js";
+import { espacios, reservas, sedes } from "../../db/schema.js";
 
 export type NuevaReserva = typeof reservas.$inferInsert;
 
@@ -50,4 +50,58 @@ export async function marcarCancelada(id: number): Promise<boolean> {
     .where(and(eq(reservas.id, id), eq(reservas.estado, "activa")))
     .returning({ id: reservas.id });
   return filas.length > 0;
+}
+
+// ---- Panel del personal ----
+
+export type FiltrosReservas = {
+  desde?: string;
+  hasta?: string;
+  sede_id?: number;
+  espacio_id?: number;
+  estado?: "activa" | "cancelada";
+};
+
+/** Reservas con los datos del cliente, para el panel (solo personal con sesión). Máximo 500. */
+export async function listarParaPanel(filtros: FiltrosReservas) {
+  const condiciones: SQL[] = [];
+  if (filtros.desde) condiciones.push(gte(reservas.fecha, filtros.desde));
+  if (filtros.hasta) condiciones.push(lte(reservas.fecha, filtros.hasta));
+  if (filtros.sede_id) condiciones.push(eq(espacios.sede_id, filtros.sede_id));
+  if (filtros.espacio_id) condiciones.push(eq(reservas.espacio_id, filtros.espacio_id));
+  if (filtros.estado) condiciones.push(eq(reservas.estado, filtros.estado));
+
+  return db
+    .select({
+      id: reservas.id,
+      fecha: reservas.fecha,
+      inicio_min: reservas.inicio_min,
+      fin_min: reservas.fin_min,
+      estado: reservas.estado,
+      cliente_nombre: reservas.cliente_nombre,
+      cliente_correo: reservas.cliente_correo,
+      cliente_telefono: reservas.cliente_telefono,
+      total_centavos: reservas.total_centavos,
+      anticipo_centavos: reservas.anticipo_centavos,
+      creada_en: reservas.creada_en,
+      cancelada_en: reservas.cancelada_en,
+      espacio: { id: espacios.id, nombre: espacios.nombre },
+      sede: { id: sedes.id, nombre: sedes.nombre },
+    })
+    .from(reservas)
+    .innerJoin(espacios, eq(espacios.id, reservas.espacio_id))
+    .innerJoin(sedes, eq(sedes.id, espacios.sede_id))
+    .where(and(...condiciones))
+    .orderBy(asc(reservas.fecha), asc(reservas.inicio_min), asc(reservas.id))
+    .limit(500);
+}
+
+/** Estado de una reserva y la sede a la que pertenece (para revisar permisos). */
+export async function buscarEstadoYSede(id: number) {
+  const [fila] = await db
+    .select({ id: reservas.id, estado: reservas.estado, sede_id: espacios.sede_id })
+    .from(reservas)
+    .innerJoin(espacios, eq(espacios.id, reservas.espacio_id))
+    .where(eq(reservas.id, id));
+  return fila;
 }

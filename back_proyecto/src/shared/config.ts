@@ -11,6 +11,13 @@ const esquemaEntorno = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.string().min(1).optional(),
   DATABASE_URL_TEST: z.string().min(1).optional(),
+  PORT: z.coerce.number().int().positive().default(4000),
+  // Sitios (scheme + dominio) desde donde se aceptan peticiones del panel. Separados por comas.
+  ORIGENES_PERMITIDOS: z.string().default("http://localhost:3000,http://localhost:4000"),
+  // Secreto que comparten la web y la API para que la web pueda decir cuál es la IP del visitante.
+  SECRETO_REENVIO: z.string().min(16).optional(),
+  // Vercel pone VERCEL=1 en sus servidores.
+  VERCEL: z.string().optional(),
 });
 
 const entorno = esquemaEntorno.parse(process.env);
@@ -37,4 +44,10 @@ function elegirUrlBaseDeDatos(): string {
 export const config = {
   entorno: entorno.NODE_ENV,
   urlBaseDeDatos: elegirUrlBaseDeDatos(),
+  puerto: entorno.PORT,
+  origenesPermitidos: entorno.ORIGENES_PERMITIDOS.split(",").map((origen) => origen.trim()).filter(Boolean),
+  secretoReenvio: entorno.SECRETO_REENVIO,
+  enVercel: entorno.VERCEL === "1",
+  // Costo de bcrypt: 10 en serio; 4 en las pruebas para que corran rápido.
+  costoBcrypt: entorno.NODE_ENV === "test" ? 4 : 10,
 };
