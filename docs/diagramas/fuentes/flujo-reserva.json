@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Flujo de reserva: disponibilidad, error, empalme y cancelación",
+    "locale": "es",
+    "output": "docs/diagramas/flujo-reserva.html",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "clienteA",
+      "type": "external",
+      "label": "Cliente A",
+      "sublabel": "celular",
+      "icon": "person"
+    },
+    {
+      "id": "clienteB",
+      "type": "external",
+      "label": "Cliente B",
+      "sublabel": "al mismo tiempo",
+      "icon": "person"
+    },
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Web /reservar",
+      "sublabel": "Next.js"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API reservas",
+      "sublabel": "Express + Zod"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "EXCLUDE sin empalme"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 300,
+      "label": "1. Ver disponibilidad"
+    },
+    {
+      "from": 312,
+      "to": 448,
+      "label": "2. Datos inválidos"
+    },
+    {
+      "from": 472,
+      "to": 850,
+      "label": "3. Reserva y empalme simultáneo"
+    },
+    {
+      "from": 864,
+      "to": 1094,
+      "label": "4. Cancelación"
+    }
+  ],
+  "messages": [
+    {
+      "id": "elige",
+      "from": "clienteA",
+      "to": "web",
+      "y": 162,
+      "label": "elige cancha y fecha"
+    },
+    {
+      "id": "get-disp",
+      "from": "web",
+      "to": "api",
+      "y": 190,
+      "label": "GET /api/disponibilidad",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lee-activas",
+      "from": "api",
+      "to": "db",
+      "y": 218,
+      "label": "lee reservas activas"
+    },
+    {
+      "id": "rangos",
+      "from": "db",
+      "to": "api",
+      "y": 246,
+      "label": "rangos ocupados",
+      "variant": "return"
+    },
+    {
+      "id": "bloques",
+      "from": "api",
+      "to": "web",
+      "y": 274,
+      "label": "200 bloques libres",
+      "variant": "return",
+      "note": "Sin nombres, correos ni códigos"
+    },
+    {
+      "id": "envia-mal",
+      "from": "clienteA",
+      "to": "web",
+      "y": 330,
+      "label": "envía datos incompletos"
+    },
+    {
+      "id": "post-mal",
+      "from": "web",
+      "to": "api",
+      "y": 358,
+      "label": "POST /api/reservas",
+      "variant": "emphasis"
+    },
+    {
+      "id": "error-400",
+      "from": "api",
+      "to": "web",
+      "y": 386,
+      "label": "400 Datos inválidos",
+      "variant": "return",
+      "note": "Campos vacíos, horas invertidas, fecha pasada o fuera de horario (zona America/Mexico_City)"
+    },
+    {
+      "id": "pide-a",
+      "from": "clienteA",
+      "to": "web",
+      "y": 500,
+      "label": "reserva 10:00–12:00"
+    },
+    {
+      "id": "pide-b",
+      "from": "clienteB",
+      "to": "web",
+      "y": 528,
+      "label": "reserva 11:00–13:00"
+    },
+    {
+      "id": "post-a",
+      "from": "web",
+      "to": "api",
+      "y": 556,
+      "label": "POST /api/reservas (A)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "post-b",
+      "from": "web",
+      "to": "api",
+      "y": 584,
+      "label": "POST /api/reservas (B)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "insert-a",
+      "from": "api",
+      "to": "db",
+      "y": 612,
+      "label": "INSERT A"
+    },
+    {
+      "id": "insert-b",
+      "from": "api",
+      "to": "db",
+      "y": 640,
+      "label": "INSERT B"
+    },
+    {
+      "id": "ok-a",
+      "from": "db",
+      "to": "api",
+      "y": 668,
+      "label": "A guardada",
+      "variant": "return"
+    },
+    {
+      "id": "falla-b",
+      "from": "db",
+      "to": "api",
+      "y": 696,
+      "label": "B: error 23P01",
+      "variant": "return",
+      "note": "La restricción EXCLUDE detecta el empalme"
+    },
+    {
+      "id": "creada-a",
+      "from": "api",
+      "to": "web",
+      "y": 740,
+      "label": "201 + código (A)",
+      "variant": "return",
+      "note": "Anticipo del 50 % simulado"
+    },
+    {
+      "id": "conflicto-b",
+      "from": "api",
+      "to": "web",
+      "y": 784,
+      "label": "409 Horario no disponible (B)",
+      "variant": "return"
+    },
+    {
+      "id": "confirma-a",
+      "from": "web",
+      "to": "clienteA",
+      "y": 812,
+      "label": "confirmación y código",
+      "variant": "return"
+    },
+    {
+      "id": "otro-b",
+      "from": "web",
+      "to": "clienteB",
+      "y": 840,
+      "label": "elige otro horario",
+      "variant": "return"
+    },
+    {
+      "id": "datos-cancelar",
+      "from": "clienteA",
+      "to": "web",
+      "y": 880,
+      "label": "código + correo"
+    },
+    {
+      "id": "post-cancelar",
+      "from": "web",
+      "to": "api",
+      "y": 908,
+      "label": "POST /api/reservas/cancelar",
+      "variant": "emphasis"
+    },
+    {
+      "id": "update",
+      "from": "api",
+      "to": "db",
+      "y": 936,
+      "label": "marca cancelada",
+      "note": "Solo si el código y el correo coinciden"
+    },
+    {
+      "id": "libre",
+      "from": "db",
+      "to": "api",
+      "y": 996,
+      "label": "horario liberado",
+      "variant": "return"
+    },
+    {
+      "id": "cancelada",
+      "from": "api",
+      "to": "web",
+      "y": 1024,
+      "label": "200 Reserva cancelada",
+      "variant": "return",
+      "note": "404 si no coincide; 409 si faltan menos de 2 h"
+    },
+    {
+      "id": "aviso",
+      "from": "web",
+      "to": "clienteA",
+      "y": 1080,
+      "label": "aviso de cancelación",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "api",
+      "from": 188,
+      "to": 278,
+      "type": "backend"
+    },
+    {
+      "participant": "db",
+      "from": 216,
+      "to": 250,
+      "type": "database"
+    },
+    {
+      "participant": "api",
+      "from": 356,
+      "to": 390,
+      "type": "backend"
+    },
+    {
+      "participant": "api",
+      "from": 554,
+      "to": 788,
+      "type": "backend"
+    },
+    {
+      "participant": "db",
+      "from": 610,
+      "to": 700,
+      "type": "database"
+    },
+    {
+      "participant": "api",
+      "from": 906,
+      "to": 1028,
+      "type": "backend"
+    },
+    {
+      "participant": "db",
+      "from": 934,
+      "to": 1000,
+      "type": "database"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Validación en el servidor",
+      "items": [
+        "Zod revisa campos vacíos, formato de correo y que el inicio sea menor que el fin",
+        "Bloques de 60 min, de 1 a 3 seguidos, dentro del horario de la sede",
+        "Desde hoy hasta 30 días; nunca un horario que ya empezó (zona America/Mexico_City)",
+        "Freno anti-spam por IP: 429 si hay demasiadas reservas seguidas"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Empalmes",
+      "items": [
+        "La base de datos decide en un solo paso: no se revisa y luego se inserta",
+        "Por eso dos solicitudes simultáneas no pueden ganar las dos",
+        "Reservas contiguas (10–12 y 12–13) sí son válidas",
+        "El error 23P01 se traduce a 409 Horario no disponible"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Cancelación",
+      "items": [
+        "El cliente no tiene cuenta: usa su código y su correo",
+        "Se puede cancelar hasta 2 horas antes del inicio",
+        "Una reserva cancelada deja libre el horario"
+      ]
+    }
+  ]
+}
