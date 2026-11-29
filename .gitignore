@@ -36,3 +36,10 @@ desktop.ini
 
 # Configuración local de Claude Code
 .claude/settings.local.json
+
+# Recibos técnicos de archify (se regeneran)
+docs/diagramas/*.finalize.json
+docs/diagramas/*.finalize-summary.json
+docs/diagramas/*.browser-check.json
+docs/diagramas/*.delivery.json
+.archify/

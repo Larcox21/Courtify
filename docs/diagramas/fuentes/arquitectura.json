@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arquitectura del sistema de reservaciones",
+    "locale": "es",
+    "output": "docs/diagramas/arquitectura.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "navegador", "type": "external", "label": "Navegador", "sublabel": "celular o computadora", "pos": [40, 240], "size": [140, 64], "icon": "person" },
+    { "id": "cdn", "type": "cloud", "label": "CDN", "sublabel": "Swagger UI, versión fija", "pos": [40, 440], "size": [140, 64] },
+    { "id": "web", "type": "frontend", "label": "front_proyecto", "sublabel": "Next.js + shadcn/ui", "tag": "/ /reservar /admin", "pos": [270, 232], "size": [170, 80] },
+    { "id": "app", "type": "backend", "label": "app.ts (Express)", "sublabel": "helmet, sesión, CSRF, límite IP", "tag": "Zod valida", "pos": [560, 220], "size": [180, 110] },
+    { "id": "auth", "type": "security", "label": "auth", "sublabel": "login, sesión, roles", "pos": [820, 40], "size": [150, 64] },
+    { "id": "espacios", "type": "backend", "label": "espacios", "sublabel": "sedes, canchas, horario", "pos": [820, 140], "size": [150, 64] },
+    { "id": "reservas", "type": "backend", "label": "reservas", "sublabel": "disponibilidad, reservar, cancelar", "pos": [820, 240], "size": [150, 64] },
+    { "id": "reportes", "type": "backend", "label": "reportes", "sublabel": "ocupación, ingresos, clientes", "pos": [820, 340], "size": [150, 64] },
+    { "id": "docs", "type": "backend", "label": "docs", "sublabel": "/api/docs y openapi.json", "pos": [820, 440], "size": [150, 64] },
+    { "id": "db", "type": "database", "label": "PostgreSQL", "sublabel": "Neon (producción) o Docker (local)", "tag": "EXCLUDE sin empalme", "pos": [1060, 150], "size": [170, 140] },
+    { "id": "pgadmin", "type": "external", "label": "pgAdmin", "sublabel": "solo en local", "pos": [1060, 420], "size": [170, 64] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Vercel: proyecto web", "wraps": ["web"] },
+    { "kind": "region", "label": "Vercel: proyecto API (función)", "wraps": ["app", "auth", "espacios", "reservas", "reportes", "docs"] }
+  ],
+  "connections": [
+    { "id": "navegador-web", "from": "navegador", "to": "web", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "navegador-cdn", "from": "navegador", "to": "cdn", "label": "carga Swagger UI", "variant": "dashed", "fromSide": "bottom", "toSide": "top" },
+    { "id": "web-app", "from": "web", "to": "app", "label": "reenvía /api", "variant": "emphasis" },
+    { "id": "app-auth", "from": "app", "to": "auth" },
+    { "id": "app-espacios", "from": "app", "to": "espacios" },
+    { "id": "app-reservas", "from": "app", "to": "reservas", "variant": "emphasis" },
+    { "id": "app-reportes", "from": "app", "to": "reportes" },
+    { "id": "app-docs", "from": "app", "to": "docs" },
+    { "id": "auth-db", "from": "auth", "to": "db", "label": "SQL", "variant": "security" },
+    { "id": "espacios-db", "from": "espacios", "to": "db", "label": "SQL" },
+    { "id": "reservas-db", "from": "reservas", "to": "db", "label": "SQL", "variant": "emphasis" },
+    { "id": "reportes-db", "from": "reportes", "to": "db", "label": "SQL" },
+    { "id": "pgadmin-db", "from": "pgadmin", "to": "db", "label": "revisa", "variant": "dashed", "fromSide": "top", "toSide": "bottom" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "front_proyecto (Next.js)", "items": [
+      "Páginas: landing /, PWA /reservar, panel /admin, /privacidad y /terminos",
+      "Features: landing, reservas, admin y auth",
+      "Tipos de la API generados del OpenAPI (openapi-typescript)",
+      "El service worker no guarda /api, /admin ni datos personales"
+    ] },
+    { "dot": "emerald", "title": "back_proyecto (Express)", "items": [
+      "Cada módulo: rutas → controlador → servicio → repositorio",
+      "Solo el repositorio consulta la base, con Drizzle y consultas parametrizadas",
+      "El error 23P01 de la base se convierte en 409 Horario no disponible"
+    ] },
+    { "dot": "rose", "title": "Seguridad", "items": [
+      "Cookie de sesión HttpOnly, Secure y SameSite; CSRF en cada cambio del panel",
+      "Límite de intentos y anti-spam guardados en la tabla limites",
+      "La web reenvía la IP real con un secreto compartido; sin el secreto, la API usa la IP que le da Vercel"
+    ] },
+    { "dot": "violet", "title": "Base de datos", "items": [
+      "Producción: Neon (plan gratuito)",
+      "Local: Docker con una base de desarrollo y otra de pruebas",
+      "Migraciones SQL versionadas; la restricción EXCLUDE impide empalmes"
+    ] }
+  ]
+}
