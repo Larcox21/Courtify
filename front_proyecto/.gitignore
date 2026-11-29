@@ -1,0 +1,9 @@
+# Lo general está en el .gitignore de la raíz. Aquí solo lo propio de Next.js.
+/node_modules
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+.env*
+!.env.example
