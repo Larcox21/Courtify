@@ -96,5 +96,9 @@ Para que Claude lo verifique, pásale **solo las dos URLs** (nunca las contrase�
 ## Notas
 
 - Cada `git push` a `main` vuelve a desplegar los dos proyectos.
+- Los **dos** proyectos deben crearse en la cuenta de Vercel del dueño del repositorio. Desde otra cuenta, Vercel no conecta el repositorio: crea una copia con un commit "Initial commit" y los `git push` ya no le llegan.
+- Si **Redeploy** no deja crear el despliegue (pasa con despliegues hechos con una configuración vieja), haz un `git push` a `main`.
+- En GitHub, cada commit muestra un estado por proyecto de Vercel (`Vercel – nombre`): sirve para ver si los dos se desplegaron.
+- Prueba de la IP real: en el SQL Editor de Neon, `select clave, conteo from limites;` debe mostrar la IP pública del visitante, aunque la petición haya mandado una IP falsa.
 - Si cambias `API_URL` en la web, hay que volver a desplegar la web: el reenvío se arma al compilar.
 - Plan B para la API, si Vercel no funcionara: Render gratuito con la misma base en Neon. No se cambia sin consultarlo.

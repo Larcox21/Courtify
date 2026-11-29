@@ -4,7 +4,7 @@
 
 ## Etapa actual
 
-**Etapa 3 (API, auth, reportes, Swagger, front mínimo y primer despliegue) EN CURSO.** Todo el código está hecho, probado en local y subido a GitHub (126 pruebas pasan). **Falta solo el primer despliegue de prueba**, que necesita las cuentas de Neon y Vercel del equipo: guía en `docs/despliegue.md`. La etapa 2 se dio por aprobada al pedir la 3.
+**Etapa 3 (API, auth, reportes, Swagger, front mínimo y primer despliegue) TERMINADA el 2026-11-29. Esperando aprobación para la etapa 4.** Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app> (los dos en la cuenta de Vercel `marco-alejandro`, base en Neon). La etapa 2 se dio por aprobada al pedir la 3.
 
 ## Hecho
 
@@ -67,20 +67,21 @@
 |---|---|
 | La API pasa las pruebas | ✅ 126/126 (`pnpm test` en `back_proyecto`) |
 | Swagger carga en la URL pública | ✅ `https://courtify-six.vercel.app/api/docs` y por la web |
-| El login funciona a través del dominio de la web | ✅ en local (`localhost:3000`); ⏳ falta en Vercel |
+| El login funciona a través del dominio de la web | ✅ en local y en Vercel: Swagger en `courtify-b7sw.vercel.app/api/docs`, `POST /api/auth/login` → 200 y `GET /api/auth/sesion` → 200 (2026-11-29) |
 
-## Pendiente
-
-### Etapa 3: primer despliegue de prueba (lo hace el equipo con sus cuentas)
-- [ ] Seguir `docs/despliegue.md`: Neon (región AWS US East), migrar y sembrar desde una terminal propia, y dos proyectos en Vercel (`back_proyecto` y `front_proyecto`) con sus variables y `ORIGENES_PERMITIDOS`.
-- [ ] Pasarle a Claude **solo las dos URLs**. Claude verifica `/api/salud` y `/api/docs` por la web, el login y la sesión por la web, que el límite de intentos vea la IP real después del reenvío de Vercel y que la API compile con TypeScript 7 en Vercel.
-- [ ] Con eso, cerrar la etapa 3 en este archivo.
-- [x] 2026-11-29: primer build de la API en Vercel falló con `TS2688: Cannot find type definition file for 'node'`. Causa: Vercel compila con un `tsconfig` temporal en `/tmp` que extiende el nuestro, y `types` se buscaba desde ahí. Arreglo: `typeRoots: ["./node_modules/@types"]` en `back_proyecto/tsconfig.json` (reproducido y comprobado en local). Las pruebas no se corrieron porque Docker Desktop estaba apagado; el cambio solo toca la configuración de tipos.
+### Etapa 3: primer despliegue de prueba (2026-11-29)
+- [x] El equipo siguió `docs/despliegue.md`: Neon, migración y datos demo desde su terminal, y dos proyectos en Vercel con sus variables.
+- [x] 2026-11-29: primer build de la API en Vercel falló con `TS2688: Cannot find type definition file for 'node'`. Causa: Vercel compila con un `tsconfig` temporal en `/tmp` que extiende el nuestro, y `types` se buscaba desde ahí. Arreglo: `typeRoots: ["./node_modules/@types"]` en `back_proyecto/tsconfig.json` (reproducido y comprobado en local). Con el arreglo, la API compila con TypeScript 7 en Vercel y las 126 pruebas siguen pasando.
 - [x] 2026-11-29: API desplegada en `https://courtify-six.vercel.app`: `/api/salud` responde `{"ok":true}`, `/api/docs` y `/api/openapi.json` responden 200.
 - [x] 2026-11-29: los dos proyectos de Vercel deben estar en la cuenta del **dueño del repositorio** (`marco-alejandro`); desde otra cuenta Vercel no conecta `Larcox21/Courtify` (creaba una copia con "Initial commit" y los push no le llegaban). El intento `courtify-beta` se descarta.
 - [x] 2026-11-29: web desplegada en `https://courtify-b7sw.vercel.app`: `/` responde 200 (Next.js) y el reenvío funciona (`/api/salud` → `{"ok":true}`, `/api/docs` → Swagger). Swagger carga sus archivos del CDN (200). `/reservar` y `/admin` dan 404 a propósito: son de la etapa 4 en adelante.
-- [ ] Login por la web: respondió 403 "Origen no permitido" porque `ORIGENES_PERMITIDOS` de la API no tiene el dominio nuevo. Debe ser `https://courtify-b7sw.vercel.app,https://courtify-six.vercel.app` y redesplegar la API.
-- [ ] Después: el equipo corre el script de prueba del login (pide la contraseña sin mostrarla) y revisa en el SQL Editor de Neon que `limites` solo tenga la IP pública real (no las IP falsas 203.0.113.7 ni 198.51.100.9).
+- [x] `ORIGENES_PERMITIDOS` = `https://courtify-b7sw.vercel.app,https://courtify-six.vercel.app`. Antes de volver a desplegar, el login por la web daba 403 "Origen no permitido"; después, 401 con datos falsos y 200 con el admin.
+- [x] IP real: se mandaron logins fallidos con IP falsas (por la web, `X-Forwarded-For` y `x-ip-visitante` = 203.0.113.7; directo a la API, `x-ip-visitante` = 198.51.100.9 con un secreto inventado). En Neon, `limites` solo tiene `login:<IP pública real del equipo>`. Eso confirma que la API no cree IP falsas y que el `SECRETO_REENVIO` coincide en los dos proyectos (si no coincidiera, por la web se anotaría la IP del servidor de Vercel).
+- [x] Pruebas: 126/126 y `typecheck` sin errores en los dos proyectos, después del cambio del `tsconfig`.
+
+## Pendiente
+
+- [ ] Aprobación de la etapa 3 por el equipo. Después, etapa 4 (ver `PLAN.md`).
 
 ## Pendientes para el alumno o la maestra
 
@@ -159,6 +160,6 @@ pgAdmin: `localhost:5433`, usuario y contraseña del `.env`. Si una terminal no 
 
 ## Siguiente paso exacto
 
-1. El equipo hace el despliegue de prueba con `docs/despliegue.md` (pasos 1 a 6).
-2. En esta misma sesión (o en una nueva, sin `/clear`), pegar: *Ya desplegué. Web: https://… · API: https://… Verifica el criterio de "listo" de la etapa 3 y ciérrala.* Solo las URLs; nunca contraseñas ni cadenas de conexión.
-3. Claude verifica, corrige lo que falle del despliegue, cierra la etapa 3 aquí y se detiene. Después: aprobación y etapa 4.
+1. El equipo revisa la web y la API desplegadas y aprueba la etapa 3.
+2. En una sesión nueva (después de `/clear`): *Lee CLAUDE.md, PLAN.md y PROGRESO.md y haz la etapa 4.*
+3. Cada `git push` a `main` vuelve a desplegar los dos proyectos de Vercel; en GitHub se ve el estado de cada uno (`Vercel – courtify-b7sw` y `Vercel`).
