@@ -4,7 +4,7 @@
 
 ## Etapa actual
 
-**Etapa 3 (API, auth, reportes, Swagger, front mínimo y primer despliegue) TERMINADA el 2026-11-29. Esperando aprobación para la etapa 4.** Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app> (los dos en la cuenta de Vercel `marco-alejandro`, base en Neon). La etapa 2 se dio por aprobada al pedir la 3.
+**Etapa 4 (interfaz) EN CURSO desde el 2026-11-29.** Hecho: shadcn/ui, reservar, confirmar, cancelar, login y panel completo (commits 0c01b53, eaa05cb, 3f8b386). Falta: /break-ui, revisión final en 4 anchos, documentación y cierre. La etapa 3 se dio por aprobada al pedir la 4. Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app>.
 
 ## Hecho
 
@@ -81,7 +81,7 @@
 
 ## Pendiente
 
-- [ ] Aprobación de la etapa 3 por el equipo. Después, etapa 4 (ver `PLAN.md`).
+- [ ] Etapa 4: correr `/break-ui`, revisar otra vez en 360/768/1024/1440 px, actualizar README/CLAUDE.md del front y cerrar.
 
 ## Pendientes para el alumno o la maestra
 
