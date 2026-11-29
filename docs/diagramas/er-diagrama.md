@@ -1,6 +1,8 @@
 # Diagrama entidad-relación (propuesta)
 
 > **Estado: aprobado el 2026-11-28; todavía no existe en código.** Es el diseño que se implementará en la etapa 2 con Drizzle y migraciones SQL. Cuando exista el esquema real, se comparará contra este diagrama (etapa 9).
+>
+> Versión exportable (etapa 1, mismo contenido): `er-diagrama.html`, imagen `img/er-diagrama.png`, fuente `fuentes/er-diagrama.json`.
 
 Base de datos PostgreSQL con **6 tablas**: 4 del negocio y 2 técnicas (sesiones y límites de intentos).
 

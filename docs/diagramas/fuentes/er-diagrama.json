@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Diagrama de tablas (6 tablas)",
+    "locale": "es",
+    "output": "docs/diagramas/er-diagrama.html",
+    "quality_profile": "showcase"
+  },
+  "layout": { "mode": "grid", "gapX": 90, "gapY": 40 },
+  "entities": [
+    {
+      "id": "sedes", "label": "sedes", "tag": "negocio", "row": 0, "col": 0,
+      "attributes": [
+        { "name": "id", "type": "int", "key": "pk" },
+        { "name": "nombre", "type": "text" },
+        { "name": "direccion", "type": "text" },
+        { "name": "abre_min", "type": "int" },
+        { "name": "cierra_min", "type": "int" },
+        { "name": "bloque_min", "type": "int" }
+      ]
+    },
+    {
+      "id": "espacios", "label": "espacios", "tag": "negocio", "row": 1, "col": 0,
+      "attributes": [
+        { "name": "id", "type": "int", "key": "pk" },
+        { "name": "sede_id", "type": "int", "key": "fk", "references": "sedes.id" },
+        { "name": "nombre", "type": "text" },
+        { "name": "tipo", "type": "text" },
+        { "name": "precio_hora_centavos", "type": "int" },
+        { "name": "activo", "type": "boolean" }
+      ]
+    },
+    {
+      "id": "reservas", "label": "reservas", "tag": "negocio", "row": 2, "col": 0, "width": 280,
+      "attributes": [
+        { "name": "id", "type": "int", "key": "pk" },
+        { "name": "espacio_id", "type": "int", "key": "fk", "references": "espacios.id" },
+        { "name": "fecha", "type": "date" },
+        { "name": "inicio_min", "type": "int" },
+        { "name": "fin_min", "type": "int" },
+        { "name": "cliente_nombre", "type": "text" },
+        { "name": "cliente_correo", "type": "text" },
+        { "name": "cliente_telefono", "type": "text" },
+        { "name": "codigo_hash", "type": "text", "key": "uk" },
+        { "name": "total_centavos", "type": "int" },
+        { "name": "anticipo_centavos", "type": "int" },
+        { "name": "estado", "type": "text" },
+        { "name": "creada_en", "type": "timestamptz" },
+        { "name": "cancelada_en", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "usuarios", "label": "usuarios", "tag": "personal y seguridad", "row": 0, "col": 1,
+      "attributes": [
+        { "name": "id", "type": "int", "key": "pk" },
+        { "name": "sede_id", "type": "int", "key": "fk", "references": "sedes.id" },
+        { "name": "nombre", "type": "text" },
+        { "name": "correo", "type": "text", "key": "uk" },
+        { "name": "password_hash", "type": "text" },
+        { "name": "rol", "type": "text" },
+        { "name": "activo", "type": "boolean" },
+        { "name": "creado_en", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "sesiones", "label": "sesiones", "tag": "personal y seguridad", "row": 1, "col": 1,
+      "attributes": [
+        { "name": "id", "type": "int", "key": "pk" },
+        { "name": "usuario_id", "type": "int", "key": "fk", "references": "usuarios.id" },
+        { "name": "token_hash", "type": "text", "key": "uk" },
+        { "name": "csrf_token", "type": "text" },
+        { "name": "expira_en", "type": "timestamptz" },
+        { "name": "creada_en", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "limites", "label": "limites", "tag": "personal y seguridad", "row": 2, "col": 1,
+      "attributes": [
+        { "name": "clave", "type": "text", "key": "pk" },
+        { "name": "conteo", "type": "int" },
+        { "name": "ventana_inicio", "type": "timestamptz" }
+      ]
+    }
+  ],
+  "relationships": [
+    { "id": "espacios-sedes", "from": "espacios", "to": "sedes", "label": "tiene", "fromCardinality": "many", "fromOptional": true, "toCardinality": "one" },
+    { "id": "reservas-espacios", "from": "reservas", "to": "espacios", "label": "recibe", "fromCardinality": "many", "fromOptional": true, "toCardinality": "one" },
+    { "id": "usuarios-sedes", "from": "usuarios", "to": "sedes", "label": "asigna", "fromCardinality": "many", "fromOptional": true, "toCardinality": "one", "toOptional": true, "identifying": false, "variant": "dashed" },
+    { "id": "sesiones-usuarios", "from": "sesiones", "to": "usuarios", "label": "inicia", "fromCardinality": "many", "fromOptional": true, "toCardinality": "one" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Reglas en la base de datos", "items": [
+      "EXCLUDE reservas_sin_empalme: mismo espacio y fecha, rango [inicio_min, fin_min), solo estado activa",
+      "CHECK 0 <= inicio_min < fin_min <= 1440",
+      "CHECK en estado (activa, cancelada), rol (admin, encargado, consulta) y tipo (futbol_7, futbol_11)"
+    ] },
+    { "dot": "cyan", "title": "Cómo se guardan los datos", "items": [
+      "Horas en minutos desde 00:00: 600 = 10:00",
+      "Dinero en centavos: 40000 = 400 pesos",
+      "Contraseñas, códigos de reserva y tokens de sesión solo como hash"
+    ] },
+    { "dot": "amber", "title": "Campos opcionales", "items": [
+      "usuarios.sede_id vacío solo para el admin global (relación punteada)",
+      "reservas.cliente_telefono y reservas.cancelada_en pueden ir vacíos",
+      "limites no se relaciona: guarda intentos por clave, p. ej. login + IP"
+    ] }
+  ]
+}
