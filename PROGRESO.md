@@ -4,7 +4,7 @@
 
 ## Etapa actual
 
-**Etapa 1 (diseño) TERMINADA y aprobada (2026-11-28), con sus decisiones confirmadas.** Todavía no hay código de la aplicación. Siguiente: **Etapa 2**, todavía sin empezar.
+**Etapa 2 (base de datos y lógica) TERMINADA el 2026-11-28, pendiente de aprobación.** Existe `back_proyecto` con la base, las migraciones, los datos demo y la lógica de `espacios` y `reservas`; 71 pruebas pasan. Todavía no hay rutas HTTP ni `front_proyecto`. Siguiente: **Etapa 3**, sin empezar.
 
 ## Hecho
 
@@ -27,10 +27,36 @@
 - [x] Commit y push de cada entregable.
 - [x] Diagramas y decisiones aprobados por el desarrollador (2026-11-28).
 
+### Etapa 2: base de datos y lógica (en `back_proyecto/`)
+- [x] Proyecto TS `strict` con pnpm, `README.md`, `CLAUDE.md` y `.env.example`.
+- [x] PostgreSQL 18 en Docker (`docker-compose.yml`, puerto 5433) con `reservas_dev` y `reservas_test`.
+- [x] Esquema Drizzle de las 6 tablas del ER, con `CHECK` de horas, estado, rol, tipo y montos (`src/db/schema.ts`).
+- [x] Migraciones SQL: `0000_esquema_inicial.sql` (generada) y `0001_reservas_sin_empalme.sql` (a mano: `btree_gist` + `EXCLUDE`).
+- [x] Datos demo: 2 sedes y 7 canchas (`pnpm db:seed`). Los usuarios del personal se agregan en la etapa 3.
+- [x] `shared`: configuración con Zod, `ErrorApp`, `validar()` y hora de `America/Mexico_City`.
+- [x] Módulo `espacios`: listar sedes con canchas y obtener una cancha.
+- [x] Módulo `reservas`: disponibilidad (sin datos personales), reservar (código con hash, anticipo simulado del 50 %, 409 por `23P01`) y cancelar con código y correo (2 h antes).
+- [x] Criterio de "listo" verificado con `pnpm test` (71 pruebas, todas pasan):
+
+| Caso que pide `PLAN.md` | Prueba |
+|---|---|
+| Empalme parcial, total y contenido (y el 9:00–11:00 del código de ejemplo) | `reservas.crear.test.ts` › empalmes |
+| Contiguas (10–12 y 12–13) | `reservas.crear.test.ts` y `db/restricciones.test.ts` |
+| Horas inválidas o invertidas, fuera de horario, bloques | `reservas.validacion.test.ts` › horas |
+| Fecha pasada, hora que ya empezó (hora de México, no UTC), más de 30 días | `reservas.validacion.test.ts` › fechas |
+| Campos vacíos | `reservas.validacion.test.ts` › campos |
+| Cancelada que libera el horario | `reservas.cancelar.test.ts`, `reservas.disponibilidad.test.ts`, `db/restricciones.test.ts` |
+| Dos (y diez) solicitudes simultáneas | `reservas.crear.test.ts` › solicitudes simultáneas |
+
+- [x] Comprobación extra: al quitar la restricción `EXCLUDE` de la base de pruebas, fallan las 7 pruebas de empalme; al restaurarla (la base de pruebas se recreó desde las migraciones), vuelven a pasar. Prueba que la base es la que impide los empalmes.
+- [x] `pnpm typecheck` sin errores.
+
 ## Pendiente
 
-### Etapa 2
-- [ ] `back_proyecto` + Docker + base de datos + módulos `espacios` y `reservas` (ver `PLAN.md` §4).
+### Etapa 3 (no empezada)
+- [ ] API Express (rutas y controladores de `espacios` y `reservas`), manejador de errores que convierte `ErrorApp` en `{ error: { codigo, mensaje } }`.
+- [ ] Módulo `auth` (usuarios del seed con contraseñas de variables de entorno, sesión, CSRF, límites) y módulo `reportes`.
+- [ ] Swagger desde los esquemas Zod, `front_proyecto` mínimo con el reenvío de `/api` y primer despliegue de prueba (ver `PLAN.md` §4).
 
 ## Pendientes para el alumno o la maestra
 
@@ -61,17 +87,34 @@
 | 2026-11-28 | **Confirmado:** no hay alta ni edición de usuarios ni de canchas desde el panel; se crean con el seed y las contraseñas iniciales vienen de variables de entorno | Etapa 1; no lo pide el documento |
 | 2026-11-28 | Una reserva cuya fecha ya pasó sigue `activa` en la base; el panel la muestra como "pasada" | Etapa 1; evita un tercer estado |
 | 2026-11-28 | Se agrega `GET /api/salud` para comprobar la API y la base al desplegar | Etapa 1 |
+| 2026-11-28 | Postgres de Docker en el puerto **5433** | El 5432 ya lo usa un PostgreSQL 18 instalado en Windows |
+| 2026-11-28 | Driver `pg`; Drizzle estable 0.45 (no la 1.0 `rc`); TypeScript 7; sin `dotenv` (Node 24 lee `.env`) | Etapa 2; ver `PLAN.md` §7 |
+| 2026-11-28 | Las columnas usan los nombres del ER en `snake_case`, también en el código | Un solo nombre para cada dato en la base, la API y el reporte |
+| 2026-11-28 | El controlador (E3) valida con Zod y el servicio recibe datos ya validados; los servicios reciben `instante` ("ahora") para poder probarlos con una hora fija | Etapa 2 |
+| 2026-11-28 | Código de reserva de 8 caracteres (`XXXX-XXXX`, sin 0/O/1/I), guardado como SHA-256; se acepta en minúsculas y sin guion | Etapa 2; el código solo sirve junto con el correo y con límite de intentos (E3) |
+| 2026-11-28 | Una reserva debe empezar en un bloque exacto desde la apertura (8:00, 9:00…) y durar de 1 a 3 bloques | Etapa 2, según §10 del plan |
+| 2026-11-28 | Precio de ejemplo de fútbol 11: $900 MXN/h; direcciones marcadas "de ejemplo" | `PLAN.md` §10 dejaba el precio al seed |
+| 2026-11-28 | `CHECK` extra: el admin no tiene sede y encargado/consulta sí; `cancelada_en` existe solo si está cancelada; anticipo ≤ total | Etapa 2; refuerza el ER aprobado sin cambiar sus tablas ni columnas |
 
 ## Cómo ejecutar
 
-Todavía no hay código. Se documentará en el `README.md` de cada carpeta a partir de la etapa 2.
+Ver `back_proyecto/README.md`. Resumen:
 
-Docker Desktop ya está instalado. Si una terminal que se abrió antes de instalarlo no encuentra `docker`, hay que abrir una nueva.
+```bash
+cd back_proyecto
+pnpm install
+cp .env.example .env    # cambiar la contraseña (ya existe un .env local, no se sube a Git)
+pnpm db:up && pnpm db:migrate && pnpm db:seed
+pnpm test
+```
+
+pgAdmin: `localhost:5433`, usuario y contraseña del `.env`. Si una terminal no encuentra `docker`, hay que abrir una nueva (se abrió antes de instalar Docker Desktop).
 
 ## Siguiente paso exacto
 
-Hacer `/clear` y pegar:
+1. El desarrollador revisa y aprueba la etapa 2 (código en `back_proyecto/`, pruebas con `pnpm test`).
+2. Hacer `/clear` y pegar:
 
 ```
-Lee CLAUDE.md, PLAN.md y PROGRESO.md y revisa el estado real del repositorio. Ejecuta solo la Etapa 2. Muéstrame primero el plan corto. Al terminar, verifica el criterio de "listo", actualiza PROGRESO.md, haz commit, explícame qué hiciste y detente.
+Lee CLAUDE.md, PLAN.md y PROGRESO.md y revisa el estado real del repositorio. Ejecuta solo la Etapa 3. Muéstrame primero el plan corto. Al terminar, verifica el criterio de "listo", actualiza PROGRESO.md, haz commit, explícame qué hiciste y detente.
 ```

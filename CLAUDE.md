@@ -99,4 +99,4 @@ Las herramientas y el código de ejemplo del documento (Python, Flask, SQLite) *
 
 ## Comandos
 
-Todavía no hay código. Los comandos (instalar, desarrollo, pruebas, migraciones, generar tipos) se documentarán en el `CLAUDE.md` y el `README.md` de cada carpeta cuando existan.
+Los comandos (instalar, desarrollo, pruebas, migraciones, generar tipos) están en el `CLAUDE.md` y el `README.md` de cada carpeta. Hoy existe `back_proyecto` (desde la etapa 2); `front_proyecto` llega en la etapa 3.

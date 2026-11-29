@@ -222,13 +222,15 @@ Las pruebas viven junto a cada módulo (`*.test.ts`) y hay un ayudante común de
 
 Las versiones exactas se confirman con la documentación oficial al empezar cada etapa. Si una dependencia no hace falta, no se instala.
 
+**Instaladas en la etapa 2 (versiones fijas en `back_proyecto/package.json`):** `drizzle-orm` 0.45.4, `pg` 8.23.1, `zod` 4.6.7; de desarrollo `drizzle-kit` 0.31.11, `typescript` 7.0.2, `tsx` 4.23.15, `vitest` 5.1.2, `@types/node` 24 y `@types/pg`. Se usa la versión estable de Drizzle (0.45), no la 1.0 en `rc` que muestra su guía. **No** se instaló `dotenv`: Node 24 lee el `.env` con `process.loadEnvFile`. `express` y `supertest` se instalan en la etapa 3, cuando se usen.
+
 | Proyecto | Paquete | Para qué | Por qué no otra cosa |
 |---|---|---|---|
 | back | `express` | Servidor HTTP | Lo decidió el equipo; ligero |
 | back | `zod` | Validar entradas y variables de entorno | Lo decidió el equipo; también es la fuente del OpenAPI |
 | back | `@asteasolutions/zod-to-openapi` | Generar el OpenAPI desde los esquemas Zod | Evita escribir el OpenAPI a mano. Hay que verificar que sea compatible con la versión de Zod; alternativa: el `toJSONSchema` nativo de Zod 4 |
 | back | `drizzle-orm` + `drizzle-kit` (dev) | Consultas tipadas y migraciones SQL versionadas | Lo decidió el equipo |
-| back | Driver de Postgres (`pg` o `@neondatabase/serverless`) | Conexión con pool de Neon | Se elige en E2 según la guía de Neon y Vercel; `pg` también sirve contra la base de pruebas |
+| back | Driver de Postgres: **`pg`** (decidido en E2) | Conexión con pool | Funciona igual contra Docker y contra la cadena con pool de Neon (`-pooler`); `@neondatabase/serverless` no sirve contra el Postgres local. Se verifica en Vercel en E3 |
 | back | `argon2` o `bcryptjs` | Hash de contraseñas | `bcryptjs` no necesita compilar código nativo (menos riesgo en Windows y Vercel); `argon2` es más moderno. Se decide en E3 |
 | back | `cookie-parser` | Leer la cookie de sesión | Express 5 no lee cookies por sí mismo |
 | back | `helmet` | Encabezados de seguridad | Una línea, cubre varias amenazas (E7) |
@@ -260,7 +262,7 @@ Las versiones exactas se confirman con la documentación oficial al empezar cada
 | Entrada de Express en Vercel | Comprobar en la documentación vigente que Vercel reconozca `src/app.ts` con export por defecto (plan B: Render) | E3 |
 | Swagger en blanco | Archivos de Swagger UI desde un CDN con versión fija; verificar en la URL pública | E3 |
 | Rutas de admin en Swagger | Requieren sesión igual que cualquier llamada; Swagger no muestra secretos | E3, E7 |
-| Base local y de pruebas | PostgreSQL en Docker (`docker compose`) con dos bases: desarrollo y pruebas (`DATABASE_URL_TEST`). Las pruebas limpian sus tablas. pgAdmin se conecta al puerto publicado. Producción: Neon. Docker Desktop ya está instalado | E2 |
+| Base local y de pruebas | **Hecho en E2:** PostgreSQL 18 en Docker (`back_proyecto/docker-compose.yml`), puerto **5433** (el 5432 lo ocupa un PostgreSQL nativo), bases `reservas_dev` y `reservas_test` (`DATABASE_URL_TEST`). Las pruebas migran la base de pruebas solas y la vacían antes de cada prueba. pgAdmin se conecta a `localhost:5433`. Producción: Neon | E2 |
 
 ## 9. Subir el repositorio a GitHub
 
