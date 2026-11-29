@@ -107,7 +107,7 @@ Notas:
 
 - [ ] Aprobación de la etapa 4 por el equipo. Después, etapa 5 (landing, aviso de privacidad y términos; ver `PLAN.md`).
 - [ ] Mientras no exista la etapa 5, los enlaces a `/privacidad` y `/terminos` del formulario de reserva dan 404.
-- [ ] La base de **desarrollo** (Docker) tiene datos de prueba de la etapa 4: reservas de ejemplo, 7 "peor caso" y unas 490 "Cliente de carga". Para quitar las de carga: `delete from reservas where cliente_nombre like 'Cliente de carga%';`. Neon (producción) no se tocó.
+- [x] 2026-11-29: se borraron de la base de **desarrollo** (Docker) las 490 reservas "Cliente de carga". Quedan 15 reservas de prueba, entre ellas las 7 "peor caso" (sirven para volver a probar el panel con datos extremos). Neon (producción) no se tocó.
 
 ## Pendientes para el alumno o la maestra
 
