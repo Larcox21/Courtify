@@ -5,6 +5,7 @@
 import cookieParser from "cookie-parser";
 import express from "express";
 import { comprobarConexion } from "./db/conexion.js";
+import { rutasDocs } from "./docs/docs.routes.js";
 import { rutasAuth } from "./modules/auth/index.js";
 import { rutasEspacios } from "./modules/espacios/index.js";
 import { rutasReportes } from "./modules/reportes/index.js";
@@ -27,6 +28,7 @@ api.use(rutasEspacios);
 api.use(rutasReservas);
 api.use(rutasAuth);
 api.use(rutasReportes);
+api.use(rutasDocs);
 
 app.use("/api", api);
 app.use(rutaNoEncontrada);

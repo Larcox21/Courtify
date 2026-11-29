@@ -1,0 +1,67 @@
+import type { RutaDoc } from "../../shared/documentacion.js";
+import { filtrosPanelSchema, idReservaSchema, listaReservasPanelSchema } from "./reservas.admin.schemas.js";
+import {
+  cancelacionSchema,
+  cancelarReservaSchema,
+  crearReservaSchema,
+  disponibilidadRespuestaSchema,
+  disponibilidadSchema,
+  reservaCreadaSchema,
+} from "./reservas.schemas.js";
+
+export const documentacionReservas: RutaDoc[] = [
+  {
+    metodo: "get",
+    ruta: "/api/disponibilidad",
+    etiqueta: "Público",
+    resumen: "Bloques libres y ocupados de una cancha en una fecha",
+    descripcion: "Nunca devuelve nombres, correos ni códigos de reserva. Las horas van en minutos desde las 00:00 (600 = 10:00).",
+    acceso: "publico",
+    consulta: disponibilidadSchema,
+    respuesta: { estado: 200, descripcion: "Bloques del día", esquema: disponibilidadRespuestaSchema },
+    errores: [400, 404],
+  },
+  {
+    metodo: "post",
+    ruta: "/api/reservas",
+    etiqueta: "Público",
+    resumen: "Reservar una cancha (anticipo SIMULADO del 50 %)",
+    descripcion: "El pago del anticipo es simulado: no se cobra nada ni se piden datos de tarjeta. Máximo 10 reservas por hora por IP.",
+    acceso: "publico",
+    cuerpo: crearReservaSchema,
+    respuesta: { estado: 201, descripcion: "Reserva creada. El código se muestra una sola vez", esquema: reservaCreadaSchema },
+    errores: [400, 404, 409, 429],
+  },
+  {
+    metodo: "post",
+    ruta: "/api/reservas/cancelar",
+    etiqueta: "Público",
+    resumen: "Cancelar con el código y el correo (hasta 2 horas antes)",
+    acceso: "publico",
+    cuerpo: cancelarReservaSchema,
+    respuesta: { estado: 200, descripcion: "Reserva cancelada; el horario queda libre", esquema: cancelacionSchema },
+    errores: [400, 404, 409, 429],
+  },
+  {
+    metodo: "get",
+    ruta: "/api/admin/reservas",
+    etiqueta: "Panel",
+    resumen: "Listar reservas con los datos del cliente (admin, encargado, consulta)",
+    descripcion: "Encargado y consulta siempre ven solo su sede. Máximo 500 resultados.",
+    acceso: "sesion",
+    consulta: filtrosPanelSchema,
+    respuesta: { estado: 200, descripcion: "Reservas", esquema: listaReservasPanelSchema },
+    errores: [400, 401, 403],
+  },
+  {
+    metodo: "patch",
+    ruta: "/api/admin/reservas/{id}/cancelar",
+    etiqueta: "Panel",
+    resumen: "Cancelar una reserva desde el panel (admin, encargado)",
+    descripcion: "El personal puede cancelar sin la regla de 2 horas. El encargado solo cancela reservas de su sede.",
+    acceso: "sesion+csrf",
+    parametros: idReservaSchema,
+    respuesta: { estado: 200, descripcion: "Reserva cancelada", esquema: cancelacionSchema },
+    errores: [400, 401, 403, 404, 409],
+  },
+];

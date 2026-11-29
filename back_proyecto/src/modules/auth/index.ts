@@ -5,3 +5,4 @@ export { LIMITES, limitarIntentos } from "./limites.js";
 export { exigirMismaSede, sedeVisible } from "./permisos.js";
 export { hashContrasena } from "./contrasenas.js";
 export type { Rol, UsuarioSesion } from "./auth.schemas.js";
+export { documentacionAuth } from "./auth.docs.js";

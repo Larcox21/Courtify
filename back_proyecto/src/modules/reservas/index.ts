@@ -4,3 +4,4 @@ export type { Bloque, ReservaCreada } from "./reservas.service.js";
 export { rutasReservas } from "./reservas.routes.js";
 export * as esquemasReservas from "./reservas.schemas.js";
 export * as esquemasPanelReservas from "./reservas.admin.schemas.js";
+export { documentacionReservas } from "./reservas.docs.js";
