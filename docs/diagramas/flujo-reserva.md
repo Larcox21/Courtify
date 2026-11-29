@@ -1,6 +1,6 @@
 # Flujo de reserva
 
-> **Estado: propuesta de la etapa 1, pendiente de aprobación.** Versión interactiva y exportable: `flujo-reserva.html`. Imagen para el reporte: `img/flujo-reserva.png`. Fuente editable: `fuentes/flujo-reserva.json`.
+> **Estado: aprobado el 2026-11-28 (etapa 1).** Versión interactiva y exportable: `flujo-reserva.html`. Imagen para el reporte: `img/flujo-reserva.png`. Fuente editable: `fuentes/flujo-reserva.json`.
 
 Muestra los cuatro casos que pide el Proyecto 2: ver disponibilidad, un error de datos, **dos clientes que piden horarios empalmados al mismo tiempo** y la cancelación.
 

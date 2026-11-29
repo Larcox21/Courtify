@@ -1,6 +1,6 @@
 # Bocetos de pantallas
 
-> **Estado: propuesta de la etapa 1, pendiente de aprobación.** Fuente: `bocetos.html` (ábrelo en el navegador). Imágenes para el reporte: `img/boceto-*.png`.
+> **Estado: aprobado el 2026-11-28 (etapa 1).** Fuente: `bocetos.html` (ábrelo en el navegador). Imágenes para el reporte: `img/boceto-*.png`.
 
 Son bocetos en blanco y negro: deciden **qué hay en cada pantalla y cómo cambia de celular a escritorio**. Los colores, la tipografía y los componentes finales (shadcn/ui) se definen en la etapa 4. Los nombres, correos y montos son de relleno.
 

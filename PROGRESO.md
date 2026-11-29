@@ -4,7 +4,7 @@
 
 ## Etapa actual
 
-**Etapa 1 (diseño) TERMINADA el 2026-11-28, pendiente de aprobación del desarrollador.** Todavía no hay código de la aplicación. Siguiente: revisar los diagramas en GitHub y, con la aprobación, la **etapa 2**.
+**Etapa 1 (diseño) TERMINADA y aprobada (2026-11-28), con sus decisiones confirmadas.** Todavía no hay código de la aplicación. Siguiente: **Etapa 2**, todavía sin empezar.
 
 ## Hecho
 
@@ -25,13 +25,11 @@
 - [x] Bocetos de 6 pantallas en celular y escritorio: `bocetos.md` + `bocetos.html` + `img/boceto-*.png`.
 - [x] Imágenes PNG listas para el reporte en `docs/diagramas/img/`.
 - [x] Commit y push de cada entregable.
+- [x] Diagramas y decisiones aprobados por el desarrollador (2026-11-28).
 
 ## Pendiente
 
-### Etapa 1
-- [ ] Aprobación del desarrollador: revisar en GitHub `docs/diagramas/` (los Mermaid se dibujan ahí; los `.html` se descargan y se abren en el navegador). Revisar sobre todo las decisiones nuevas marcadas como "por confirmar" en la tabla de decisiones.
-
-### Etapa 2 (no empezar sin aprobación)
+### Etapa 2
 - [ ] `back_proyecto` + Docker + base de datos + módulos `espacios` y `reservas` (ver `PLAN.md` §4).
 
 ## Pendientes para el alumno o la maestra
@@ -58,9 +56,9 @@
 | 2026-11-28 | Cada diagrama en dos formatos: Mermaid en `.md` (GitHub) y HTML de archify con fuente en `fuentes/*.json` (exportable); PNG en `img/` | Revisión en GitHub e imágenes para el reporte |
 | 2026-11-28 | Los recibos técnicos de archify y `.impeccable/` no se suben (`.gitignore`) | Se regeneran; no aportan al repositorio |
 | 2026-11-28 | Endpoints (`endpoints.md`): 5 públicos, 3 de sesión, 5 del panel y 2 de documentación. Cancelar del cliente es `POST /api/reservas/cancelar` (código + correo en el cuerpo, no en la URL) | Etapa 1 |
-| 2026-11-28 | **Por confirmar:** el rol `consulta` ve reservas de su sede, pero no cancela ni ve reportes | Etapa 1; el ER dice "solo ver horarios y reservas" |
-| 2026-11-28 | **Por confirmar:** el personal (admin o encargado) puede cancelar cualquier reserva activa de su sede sin la regla de 2 horas, que aplica solo al cliente | Etapa 1 |
-| 2026-11-28 | **Por confirmar:** no hay alta ni edición de usuarios ni de canchas desde el panel; se crean con el seed y las contraseñas iniciales vienen de variables de entorno | Etapa 1; no lo pide el documento |
+| 2026-11-28 | **Confirmado:** el rol `consulta` ve reservas de su sede, pero no cancela ni ve reportes | Etapa 1; el ER dice "solo ver horarios y reservas" |
+| 2026-11-28 | **Confirmado:** el personal (admin o encargado) puede cancelar cualquier reserva activa de su sede sin la regla de 2 horas, que aplica solo al cliente | Etapa 1 |
+| 2026-11-28 | **Confirmado:** no hay alta ni edición de usuarios ni de canchas desde el panel; se crean con el seed y las contraseñas iniciales vienen de variables de entorno | Etapa 1; no lo pide el documento |
 | 2026-11-28 | Una reserva cuya fecha ya pasó sigue `activa` en la base; el panel la muestra como "pasada" | Etapa 1; evita un tercer estado |
 | 2026-11-28 | Se agrega `GET /api/salud` para comprobar la API y la base al desplegar | Etapa 1 |
 
@@ -72,9 +70,7 @@ Docker Desktop ya está instalado. Si una terminal que se abrió antes de instal
 
 ## Siguiente paso exacto
 
-1. El desarrollador revisa `docs/diagramas/` en GitHub y responde las decisiones "por confirmar".
-2. Si hay cambios, se editan las fuentes (ver `docs/diagramas/README.md`) en la misma etapa 1.
-3. Con la aprobación, hacer `/clear` y pegar:
+Hacer `/clear` y pegar:
 
 ```
 Lee CLAUDE.md, PLAN.md y PROGRESO.md y revisa el estado real del repositorio. Ejecuta solo la Etapa 2. Muéstrame primero el plan corto. Al terminar, verifica el criterio de "listo", actualiza PROGRESO.md, haz commit, explícame qué hiciste y detente.

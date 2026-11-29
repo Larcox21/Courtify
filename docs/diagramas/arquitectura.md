@@ -1,6 +1,6 @@
 # Arquitectura del sistema
 
-> **Estado: propuesta de la etapa 1, pendiente de aprobación.** Versión interactiva y exportable: `arquitectura.html` (botón **Exportar**). Imagen para el reporte: `img/arquitectura.png`. Fuente editable: `fuentes/arquitectura.json`.
+> **Estado: aprobado el 2026-11-28 (etapa 1).** Versión interactiva y exportable: `arquitectura.html` (botón **Exportar**). Imagen para el reporte: `img/arquitectura.png`. Fuente editable: `fuentes/arquitectura.json`.
 
 Es una arquitectura **cliente–servidor** en tres capas: el navegador (cliente), la web y la API (servidores) y la base de datos.
 

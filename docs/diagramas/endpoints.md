@@ -1,6 +1,6 @@
 # Lista de endpoints de la API
 
-> **Estado: propuesta de la etapa 1, pendiente de aprobación.** Se implementan en las etapas 2 y 3. Swagger (`/api/docs`) se generará desde los esquemas Zod y debe coincidir con esta lista; si algo cambia, se actualiza aquí.
+> **Estado: aprobado el 2026-11-28 (etapa 1).** Se implementan en las etapas 2 y 3. Swagger (`/api/docs`) se generará desde los esquemas Zod y debe coincidir con esta lista; si algo cambia, se actualiza aquí.
 
 Todas las rutas empiezan con `/api`. El navegador las llama en el dominio de la web y Next.js las reenvía a la API (ver `arquitectura.md`).
 
