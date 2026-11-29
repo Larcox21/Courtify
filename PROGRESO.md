@@ -19,7 +19,7 @@
 ## Pendiente de esta etapa
 
 - [ ] Que el desarrollador apruebe el plan y el diagrama entidad-relación.
-- [ ] Primer `git push -u origin main`.
+- [x] Primer push a `origin/main` (lo hizo el desarrollador; verificado el 2026-11-28). Los diagramas se revisan en GitHub, porque la vista previa de VS Code parpadea con Mermaid.
 
 ## Pendientes para el alumno o la maestra
 
@@ -44,10 +44,9 @@
 
 Todavía no hay código. Se documentará en el `README.md` de cada carpeta a partir de la etapa 2.
 
-Nota: `docker` no aparece en el PATH de esta computadora (revisado el 2026-11-28). Hay que instalar Docker Desktop o confirmar dónde está antes de la etapa 2.
+Docker Desktop está instalado (Docker 29.9.3, Compose v5.7.1, servicio corriendo; revisado el 2026-11-28). Si una terminal abierta antes de instalarlo no encuentra `docker`, hay que abrir una nueva.
 
 ## Siguiente paso exacto
 
 1. El desarrollador aprueba `PLAN.md` y `docs/diagramas/er-diagrama.md`, o pide cambios.
-2. `git push -u origin main`.
-3. En una sesión nueva: ejecutar la **Etapa 1 (diseño)** con `/archify`, partiendo del diagrama entidad-relación ya propuesto.
+2. En una sesión nueva: ejecutar la **Etapa 1 (diseño)** con `/archify`, partiendo del diagrama entidad-relación ya propuesto.

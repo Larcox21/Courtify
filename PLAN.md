@@ -260,11 +260,11 @@ Las versiones exactas se confirman con la documentación oficial al empezar cada
 | Entrada de Express en Vercel | Comprobar en la documentación vigente que Vercel reconozca `src/app.ts` con export por defecto (plan B: Render) | E3 |
 | Swagger en blanco | Archivos de Swagger UI desde un CDN con versión fija; verificar en la URL pública | E3 |
 | Rutas de admin en Swagger | Requieren sesión igual que cualquier llamada; Swagger no muestra secretos | E3, E7 |
-| Base local y de pruebas | PostgreSQL en Docker (`docker compose`) con dos bases: desarrollo y pruebas (`DATABASE_URL_TEST`). Las pruebas limpian sus tablas. pgAdmin se conecta al puerto publicado. Producción: Neon. Docker no aparece en el PATH de esta computadora: hay que instalarlo o usarlo desde donde ya esté | E2 |
+| Base local y de pruebas | PostgreSQL en Docker (`docker compose`) con dos bases: desarrollo y pruebas (`DATABASE_URL_TEST`). Las pruebas limpian sus tablas. pgAdmin se conecta al puerto publicado. Producción: Neon. Docker Desktop ya está instalado | E2 |
 
 ## 9. Subir el repositorio a GitHub
 
-El documento recomienda Git y GitHub como evidencia de avance. El repositorio local ya existe (`git init`, rama `main`) y **el remoto `origin` ya está enlazado**; falta el primer `git push -u origin main`. Referencia, por si hay que repetirlo:
+El documento recomienda Git y GitHub como evidencia de avance. El repositorio local ya existe (`git init`, rama `main`) y **ya está publicado en `origin/main`**. Referencia, por si hay que repetirlo en otra computadora:
 
 1. Decidan en qué cuenta va (ver pregunta 6) y si será **público** (la maestra lo puede ver sin invitación) o **privado** (hay que invitarla como colaboradora).
 2. Con GitHub CLI (`gh`, ya instalado en esta computadora):
