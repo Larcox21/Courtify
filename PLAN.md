@@ -228,6 +228,8 @@ Las versiones exactas se confirman con la documentación oficial al empezar cada
 
 **Instaladas en la etapa 4 (front, versiones fijas):** shadcn/ui 4.23.1 (preset Nova con Radix) que trae `radix-ui` 1.8.1, `lucide-react` 1.84.0, `class-variance-authority` 0.7.1, `cn` 0.5.2 (paquete de shadcn que reemplaza a `clsx` + `tailwind-merge`), `tw-animate-css` 1.4.0 y el paquete `shadcn` (sus estilos base); `react-day-picker` 10.0.2 (calendario), `sonner` 2.0.8 (avisos) y `openapi-fetch` 0.17.0. Se **quitaron** `next-themes` y `date-fns`, que agregó shadcn sin usarlos: el tema sigue al sistema y `react-day-picker` ya trae su propio `date-fns`.
 
+**Etapa 5:** sin dependencias nuevas. La revisión visual de `/hallmark` usó `puppeteer-core` instalado en una carpeta temporal, fuera del repositorio.
+
 | Proyecto | Paquete | Para qué | Por qué no otra cosa |
 |---|---|---|---|
 | back | `express` | Servidor HTTP | Lo decidió el equipo; ligero |

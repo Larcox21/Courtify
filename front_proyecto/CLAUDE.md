@@ -22,7 +22,12 @@ pnpm dlx shadcn@latest add <componente>   # agrega un componente de shadcn/ui (s
   Después de cambiar un esquema en el back: levanta la API y corre `pnpm api:tipos`.
 - Todas las llamadas pasan por `src/lib/api/cliente.ts` (`api` + `pedir()`), que pone el token CSRF y convierte errores
   (incluido "sin conexión") en un `Resultado`. El token CSRF vive solo en memoria.
-- Las páginas de `src/app` solo componen features (`src/features/{reservas,auth,admin}`); cada feature exporta lo público en su `index.ts`.
+- Única excepción: `src/lib/api/servidor.ts` pide **solo datos públicos** (las sedes) desde el servidor de Next, directo a `API_URL`.
+  La landing (`/`) se regenera cada 5 min (`revalidate = 300`); si la API no responde, se muestra sin la sección de sedes.
+- Las páginas de `src/app` solo componen features (`src/features/{landing,reservas,legal,auth,admin}`); cada feature exporta lo público en su `index.ts`.
+- `/reservar?cancha=ID&fecha=AAAA-MM-DD` abre el formulario en esa cancha y ese día (lo usa la landing); si no sirven, se ignoran.
+- Un dato real que falta (responsable, correo, domicilio) se muestra con `<Pendiente>` (`components/shared/pendiente.tsx`) y se anota en `PROGRESO.md`.
+- La landing y las páginas legales siguen las reglas de `/hallmark`: el sello y las decisiones están al inicio de `globals.css`.
 - Colores y tipografía **solo** en `src/app/globals.css` (el modo oscuro sigue al sistema). No pongas colores sueltos en los componentes.
 - Botones, campos y horarios miden al menos 44 px de alto (ya ajustado en `components/ui`). Nada depende de hover.
 - Fechas y horas: `src/lib/fecha-mx.ts` (hoy y ahora en `America/Mexico_City`) y `src/lib/formato.ts`. La API revisa todo de nuevo.

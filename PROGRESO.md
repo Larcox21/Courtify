@@ -4,7 +4,7 @@
 
 ## Etapa actual
 
-**Etapa 4 (interfaz) TERMINADA el 2026-11-29. Esperando aprobación para la etapa 5.** La etapa 3 se dio por aprobada al pedir la 4. Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app>.
+**Etapa 5 (landing, aviso de privacidad y términos) TERMINADA el 2026-11-29. Esperando aprobación para la etapa 6 (PWA).** La etapa 4 se dio por aprobada al pedir la 5. Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app>.
 
 ## Hecho
 
@@ -103,10 +103,32 @@ Notas:
 - No se revisó en un celular real ni con un lector de pantalla real; los anchos se simularon en Chrome. Conviene que el alumno lo pruebe en su celular.
 - La tabla del panel junta en una celda fecha y horario, el cliente (nombre, correo y teléfono) y los montos, en lugar de una columna por dato como el boceto de 1440 px: así cabe desde 1024 px con el menú lateral.
 
+### Etapa 5: landing, aviso de privacidad y términos (en `front_proyecto/`, con `/hallmark`)
+- [x] Landing en `/` (`features/landing`): portada "Reserva tu cancha sin llamar" con **horas libres de hoy en vivo** (o de mañana si la sede ya cerró) por sede y cancha, sacadas de `/api/disponibilidad`; sedes con canchas, horario y precio sacados de `/api/sedes` (marcados "de ejemplo"); cómo se reserva (3 pasos reales); reglas del negocio; cierre con la acción de reservar; pie con enlaces.
+- [x] Sin testimonios, logos, fotos de banco ni cifras inventadas: todo número sale de la base o de las reglas del sistema.
+- [x] Las sedes se piden en el servidor de Next (`lib/api/servidor.ts`) y la página se regenera cada 5 min; las horas libres las pide el navegador. Si la API no responde, la landing se ve igual, sin la sección de sedes.
+- [x] "Elegir hora" y "Reservar en …" abren `/reservar?cancha=ID&fecha=…` con la cancha y el día ya elegidos (se ignoran si no son válidos). Probado: `?cancha=4` abre en Liga San Andrés Cholula, Campo 1.
+- [x] `/privacidad`: aviso de privacidad integral con los 6 elementos del art. 15 de la LFPDPPP vigente (DOF 20-03-2025, última reforma DOF 14-11-2025; texto revisado en <https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf>). Describe solo lo que el sistema hace de verdad: datos de clientes y del personal, IP en `limites`, hash del código y de la contraseña, cookie de sesión, proveedores (Vercel y Neon como encargados), derechos ARCO con los plazos del art. 31 y la Secretaría Anticorrupción y Buen Gobierno (arts. 2 fr. XV y 40).
+- [x] Aviso de privacidad **simplificado** en el paso 2 de `/reservar` (art. 16 fr. II: se pide cuando los datos se recaban en línea).
+- [x] `/terminos`: demo escolar, reglas de reserva (con las constantes del código), anticipo simulado sin tarjeta, cancelación, uso permitido y sin garantías.
+- [x] Mismo sistema visual: colores y letra solo en `globals.css` (solo se tiñeron 3 blancos puros con 0.005 de croma, no se nota). Se agregaron `overflow-x: clip`, el estilo `enlace`, selección y barra de desplazamiento con los colores del tema, y movimiento reducido. El botón de shadcn ya no usa `transition-all`.
+- [x] `/hallmark`: `sloplint` con capturas reales. Landing: **0 FAIL** (queda un aviso descartado por escrito: la ventana de 93 palabras incluye los enlaces del pie). En las páginas legales se descartaron por escrito las reglas de portada (títulos grandes, secciones con imagen) porque son documentos largos; sí se corrigió el ancho de línea (35rem). Se corrigió un error real que encontró: en celular se veían "Cancelar una reserva" y "Personal" en el menú (`hidden` perdía contra `inline-flex`).
+
+| Criterio de "listo" (`PLAN.md` §4) | Estado |
+|---|---|
+| Responsiva | ✅ Sin desplazamiento horizontal en `/`, `/privacidad` y `/terminos` a 320, 360, 768, 1024 y 1440 px (Chrome automatizado); también 1920 px en la landing. Revisado en modo claro y oscuro |
+| Accesible | ✅ Con Tab, todos los enlaces y botones de la landing muestran foco visible; controles de 44 px; títulos en orden (h1 → h2 → h3); el selector de sede usa `aria-pressed`; nada depende de hover |
+| Sin testimonios ni cifras inventadas | ✅ Ninguno. Los datos reales que faltan aparecen como `[PENDIENTE: …]` visibles |
+| Pruebas existentes | ✅ 126/126 en el back; `typecheck` sin errores; `pnpm build` de la web correcto |
+
+Notas:
+- No se revisó en un celular real ni con lector de pantalla. Los scripts de revisión y `puppeteer-core` viven en una carpeta temporal, fuera del repositorio.
+- `/reservar` a **320 px** (menos que el mínimo de 360 que pide el proyecto): el calendario de la etapa 4 mide 350 px. Antes provocaba desplazamiento horizontal; con `overflow-x: clip` ya no, pero la flecha de "mes siguiente" queda recortada unos 17 px. A 360 px y más está bien.
+
 ## Pendiente
 
-- [ ] Aprobación de la etapa 4 por el equipo. Después, etapa 5 (landing, aviso de privacidad y términos; ver `PLAN.md`).
-- [ ] Mientras no exista la etapa 5, los enlaces a `/privacidad` y `/terminos` del formulario de reserva dan 404.
+- [ ] Aprobación de la etapa 5 por el equipo. Después, etapa 6 (PWA; ver `PLAN.md`).
+- [ ] (Opcional, de la etapa 4) Ajustar el calendario de `/reservar` para que quepa completo a 320 px.
 - [x] 2026-11-29: se borraron de la base de **desarrollo** (Docker) las 490 reservas "Cliente de carga". Quedan 15 reservas de prueba, entre ellas las 7 "peor caso" (sirven para volver a probar el panel con datos extremos). Neon (producción) no se tocó.
 
 ## Pendientes para el alumno o la maestra
@@ -116,6 +138,10 @@ Notas:
 - [PENDIENTE: el alumno confirma con los dueños los datos reales que quieran usar (nombres de canchas, horario, precios); mientras tanto se usan datos de ejemplo]
 - [PENDIENTE: el alumno muestra el sistema terminado al dueño del negocio y documenta su opinión]
 - [PENDIENTE: la rúbrica pide un cronograma en la Planeación; el equipo lo llena en el reporte (etapa 9)]
+- [PENDIENTE: nombre completo del alumno responsable de los datos, para el aviso de privacidad (`features/legal/aviso-privacidad.tsx`) y el aviso simplificado (`features/reservas/paso-datos.tsx`)]
+- [PENDIENTE: domicilio para recibir avisos y correo de contacto del responsable (aviso de privacidad y términos)]
+- [PENDIENTE: cuándo se borran los datos de la demo (por ejemplo, al terminar el semestre), para la sección "Cuánto tiempo los guardamos"]
+- [PENDIENTE: confirmar con La Bombonera y la Liga San Andrés Cholula que se puede usar su nombre en la demo pública]
 
 ## Decisiones
 
@@ -168,6 +194,12 @@ Notas:
 | 2026-11-29 | Gráfica de ocupación por día con barras de CSS, sin librería | Etapa 4: es el opcional "nivel wow"; salió barato y sin dependencias |
 | 2026-11-29 | El panel abre en "Próximas" + "Activas"; reportes y clientes en "Este mes" | Etapa 4: lo que el encargado necesita al llegar |
 
+| 2026-11-29 | Etapa 5 con el sistema visual existente (`globals.css`) en lugar de un tema nuevo de Hallmark | El `CLAUDE.md` pide el mismo sistema visual y los colores en un solo lugar |
+| 2026-11-29 | La "imagen" de la portada son las horas libres reales, no fotos de banco | Fotos genéricas harían pensar que son las sedes reales |
+| 2026-11-29 | Nombre visible "Reserva de canchas" (no "Courtify", que solo es el nombre del repositorio y de Vercel) | No había un nombre de marca decidido; se cambia en `navegacion-publica.tsx` y `pie.tsx` |
+| 2026-11-29 | Aviso de privacidad según la LFPDPPP de 2025 (no la de 2010) | La ley de 2010 se abrogó; la autoridad ahora es la Secretaría Anticorrupción y Buen Gobierno |
+| 2026-11-29 | Los datos que faltan del responsable se ven en la página como `[PENDIENTE: …]` | Regla de honestidad: no se inventan nombre, domicilio ni correo |
+
 ## Cómo ejecutar
 
 Ver `back_proyecto/README.md` y `front_proyecto/README.md`. Resumen:
@@ -194,6 +226,7 @@ pgAdmin: `localhost:5433`, usuario y contraseña del `.env`. Si una terminal no 
 
 ## Siguiente paso exacto
 
-1. El equipo revisa las pantallas (en local o en <https://courtify-b7sw.vercel.app/reservar> y `/admin`) y aprueba la etapa 4.
-2. En una sesión nueva (después de `/clear`): *Lee CLAUDE.md, PLAN.md y PROGRESO.md y haz la etapa 5.*
-3. Cada `git push` a `main` vuelve a desplegar los dos proyectos de Vercel; en GitHub se ve el estado de cada uno (`Vercel – courtify-b7sw` y `Vercel`).
+1. El equipo revisa la landing, `/privacidad` y `/terminos` (en local o en <https://courtify-b7sw.vercel.app> después del push) y aprueba la etapa 5.
+2. El alumno llena los `[PENDIENTE]` del aviso de privacidad cuando tenga los datos (o los da y se cambian en una sesión corta).
+3. En una sesión nueva (después de `/clear`): *Lee CLAUDE.md, PLAN.md y PROGRESO.md y haz la etapa 6.*
+4. Cada `git push` a `main` vuelve a desplegar los dos proyectos de Vercel; en GitHub se ve el estado de cada uno (`Vercel – courtify-b7sw` y `Vercel`).
