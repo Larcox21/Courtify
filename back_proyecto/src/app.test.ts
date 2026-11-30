@@ -34,3 +34,21 @@ describe("API: rutas generales", () => {
     expect(respuesta.headers["x-powered-by"]).toBeUndefined();
   });
 });
+
+describe("API: encabezados de seguridad", () => {
+  it("toda respuesta trae CSP, prohíbe mostrarse en un iframe y exige HTTPS", async () => {
+    const { headers } = await api().get("/api/salud");
+    expect(headers["content-security-policy"]).toContain("script-src 'self' https://cdn.jsdelivr.net");
+    expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+    expect(headers["content-security-policy"]).toContain("object-src 'none'");
+    expect(headers["x-frame-options"]).toBe("DENY");
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["strict-transport-security"]).toMatch(/max-age=\d+/);
+  });
+
+  it("las respuestas del panel y de la sesión no se guardan en caché; las públicas sí pueden", async () => {
+    expect((await api().get("/api/auth/sesion")).headers["cache-control"]).toBe("no-store");
+    expect((await api().get("/api/admin/reservas")).headers["cache-control"]).toBe("no-store");
+    expect((await api().get("/api/sedes")).headers["cache-control"]).toBeUndefined();
+  });
+});

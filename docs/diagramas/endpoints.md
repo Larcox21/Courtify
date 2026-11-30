@@ -53,6 +53,8 @@ Para `encargado` y `consulta`, la API **siempre** filtra por la sede del usuario
 | GET | `/api/openapi.json` | Público | Documento OpenAPI generado desde Zod (el front genera sus tipos con él) |
 | GET | `/api/docs` | Público | Swagger UI. Ver la documentación es público; **probar** una ruta del panel exige sesión igual que siempre |
 
+> Etapa 7: Swagger arranca con `/api/docs/iniciar.js` (un archivo de la propia página, no un endpoint de datos), porque la política de seguridad (CSP) no deja correr scripts escritos dentro del HTML.
+
 ## Reglas comunes
 
 - **Validación:** cada entrada se valida con Zod en el servidor. Fechas `YYYY-MM-DD`; horas en minutos desde las 00:00 (`600` = 10:00).

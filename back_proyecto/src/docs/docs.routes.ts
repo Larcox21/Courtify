@@ -23,11 +23,14 @@ const PAGINA_SWAGGER = `<!doctype html>
 <body>
   <div id="swagger"></div>
   <script src="${CDN}/swagger-ui-bundle.js" integrity="${INTEGRIDAD_JS}" crossorigin="anonymous"></script>
-  <script>
-    SwaggerUIBundle({ url: "/api/openapi.json", dom_id: "#swagger", withCredentials: true });
-  </script>
+  <script src="/api/docs/iniciar.js"></script>
 </body>
 </html>`;
+
+// Arranca Swagger. Va en un archivo aparte (no dentro de la página) porque la política de
+// seguridad (shared/seguridad.ts) no deja correr scripts escritos dentro del HTML.
+// validatorUrl: null evita que Swagger mande nuestro documento a un validador externo.
+const INICIAR_SWAGGER = `SwaggerUIBundle({ url: "/api/openapi.json", dom_id: "#swagger", withCredentials: true, validatorUrl: null });`;
 
 // Se arma una sola vez: no cambia mientras la API corre.
 const documento = crearDocumentoOpenApi();
@@ -40,4 +43,8 @@ rutasDocs.get("/openapi.json", (_req, res) => {
 
 rutasDocs.get("/docs", (_req, res) => {
   res.type("html").send(PAGINA_SWAGGER);
+});
+
+rutasDocs.get("/docs/iniciar.js", (_req, res) => {
+  res.type("js").send(INICIAR_SWAGGER);
 });

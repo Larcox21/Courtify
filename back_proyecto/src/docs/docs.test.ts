@@ -60,4 +60,13 @@ describe("documentación OpenAPI y Swagger", () => {
     expect(respuesta.headers["content-type"]).toMatch(/text\/html/);
     expect(respuesta.text).toMatch(/swagger-ui-dist@\d+\.\d+\.\d+\/swagger-ui-bundle\.js" integrity="sha384-/);
   });
+
+  it("Swagger no tiene scripts escritos dentro del HTML (la CSP los bloquearía); arranca desde un archivo", async () => {
+    const pagina = await api().get("/api/docs");
+    expect(pagina.text).not.toMatch(/<script>/);
+    const inicio = await api().get("/api/docs/iniciar.js");
+    expect(inicio.status).toBe(200);
+    expect(inicio.headers["content-type"]).toMatch(/javascript/);
+    expect(inicio.text).toContain('url: "/api/openapi.json"');
+  });
 });
