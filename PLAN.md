@@ -232,6 +232,8 @@ Las versiones exactas se confirman con la documentación oficial al empezar cada
 
 **Etapa 6:** sin dependencias nuevas. El service worker se compila con el `typescript` que ya estaba (`tsconfig.sw.json`). **Serwist evaluado y descartado:** su versión actual (9.6) sí soporta Turbopack, pero pide `serwist` + `@serwist/turbopack` + `esbuild` y una ruta extra para servir el service worker; lo que necesitamos (guardar una página sin conexión e ignorar `/api` y `/admin`) son unas 100 líneas propias que el alumno puede leer y explicar. Los iconos se exportaron de un SVG propio con Chrome sin instalar nada.
 
+**Etapa 7:** back: `helmet` 8.3.0 (encabezados de seguridad, ya previsto en la tabla). Front: sin dependencias nuevas (los encabezados van en `next.config.ts`). La revisión en Chrome usó `puppeteer-core` en una carpeta temporal, fuera del repositorio.
+
 | Proyecto | Paquete | Para qué | Por qué no otra cosa |
 |---|---|---|---|
 | back | `express` | Servidor HTTP | Lo decidió el equipo; ligero |
@@ -241,7 +243,7 @@ Las versiones exactas se confirman con la documentación oficial al empezar cada
 | back | Driver de Postgres: **`pg`** (decidido en E2) | Conexión con pool | Funciona igual contra Docker y contra la cadena con pool de Neon (`-pooler`); `@neondatabase/serverless` no sirve contra el Postgres local. Se verifica en Vercel en E3 |
 | back | **`bcryptjs`** (decidido en E3) | Hash de contraseñas | JavaScript puro: no compila código nativo en Windows ni en Vercel. Costo 10 (4 en las pruebas) |
 | back | `cookie-parser` | Leer la cookie de sesión | Express 5 no lee cookies por sí mismo |
-| back | `helmet` | Encabezados de seguridad | Una línea, cubre varias amenazas (E7). Ojo: su CSP debe permitir el CDN de Swagger |
+| back | `helmet` | Encabezados de seguridad | **Se usa (E7)**, en `shared/seguridad.ts`. Su CSP permite el CDN de Swagger (jsDelivr) |
 | back | `@vercel/functions` | `attachDatabasePool(pool)` en Vercel | Lo recomienda la documentación de Vercel para cerrar a tiempo las conexiones de `pg` |
 | back (dev) | `typescript`, `tsx`, `vitest`, `supertest`, `@types/*` | Compilar, correr en local y probar | `tsx` ejecuta TS sin un paso extra de compilación |
 | back | Swagger UI | Mostrar `/api/docs` | Página HTML que carga `swagger-ui-dist` desde un CDN con versión fija: sin dependencia y evita el problema de la pantalla en blanco en Vercel |
@@ -266,7 +268,7 @@ Las versiones exactas se confirman con la documentación oficial al empezar cada
 | Sedes y roles | Tabla `sedes` (horario y bloque por sede). `usuarios.rol` ∈ {`admin`, `encargado`, `consulta`}; `sede_id` vacío solo para el admin global. Cada consulta de admin se filtra por la sede del usuario | E1, E3 |
 | Sesión | Tabla `sesiones` (hash del token, usuario, expiración). Cookie `HttpOnly; Secure; SameSite=Lax; Path=/` | E3 |
 | CSRF | Token por sesión que el front envía en un encabezado en cada POST, PATCH o DELETE de admin, más una revisión de `Origin` | E3 |
-| Límite de intentos y anti-spam | Tabla `limites` (clave, ventana, conteo) en la base, porque en Vercel no hay memoria compartida | E3 |
+| Límite de intentos y anti-spam | Tabla `limites` (clave, ventana, conteo) en la base, porque en Vercel no hay memoria compartida. **Revisado en E7:** en IPv6 se cuenta por bloque /64 y reservar tiene además un tope de 20 por día | E3, E7 |
 | **IP real a través del reenvío** | **Hecho en E3:** `front_proyecto/src/proxy.ts` (el middleware de Next 16 se llama `proxy`) borra lo que mande el cliente y agrega `x-ip-visitante` + `x-reenvio-secreto`. La API (`shared/ip.ts`) solo cree esa IP si el secreto coincide; si no, en Vercel usa `x-forwarded-for` (Vercel lo sobrescribe, según su documentación) y en local la dirección de la conexión. Probado en local; falta confirmarlo en Vercel | E3 |
 | Entrada de Express en Vercel | **Confirmado en la documentación:** detecta `src/app.ts` con export por defecto y ESM. `@vercel/node` 34 compila TypeScript 7 con su modo nativo. Falta confirmarlo desplegando (plan B: Render) | E3 |
 | Swagger en blanco | **Hecho:** Swagger UI 5.36.0 desde jsDelivr con versión fija e integridad SRI. Falta verificarlo en la URL pública | E3 |

@@ -4,7 +4,7 @@
 
 ## Etapa actual
 
-**Etapa 7 (seguridad y calidad) EN CURSO desde el 2026-11-29.** La etapa 6 se dio por aprobada al pedir la 7. Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app>.
+**Etapa 7 (seguridad y calidad) TERMINADA el 2026-11-29. Esperando aprobación para la etapa 8 (despliegue final).** La etapa 6 se dio por aprobada al pedir la 7. Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app>.
 
 ## Hecho
 
@@ -147,22 +147,31 @@ Notas:
 - La página sin conexión se guarda al instalar el service worker. Si se cambia esa página, sube `VERSION` en `src/pwa/sw.ts` para que los celulares la vuelvan a guardar.
 - En esta computadora había otro servidor de Next en el puerto 3000 (no se tocó); las pruebas locales usaron el 3100. Los scripts de revisión y `puppeteer-core` viven en una carpeta temporal, fuera del repositorio.
 
-### Etapa 7: seguridad y calidad (en curso)
+### Etapa 7: seguridad y calidad (con `/code-review`; `/security-review` a mano)
 - [x] Línea base: 126/126 pruebas y `typecheck` sin errores antes de cambiar nada.
-- [x] Revisión de seguridad de todo el código. `/security-review` solo revisa cambios pendientes y el árbol estaba limpio, así que se hizo a mano con su misma lista. `pnpm audit`: web sin vulnerabilidades; API con 1 moderada solo de desarrollo (`esbuild` viejo dentro de `drizzle-kit`, no llega a producción).
+- [x] Revisión de seguridad de todo el código. `/security-review` solo revisa cambios pendientes y el árbol estaba limpio (falló al buscar `origin/HEAD`), así que se hizo a mano con su misma lista. `pnpm audit`: web sin vulnerabilidades; API con 1 moderada solo de desarrollo (`esbuild` viejo dentro de `drizzle-kit`, no llega a producción).
 - [x] Sin secretos en el historial de Git (solo los `.env.example`).
-- Hallazgos por corregir:
-  - [ ] S1 web sin encabezados de seguridad (`/admin` se podía abrir dentro de un iframe de otro sitio: clickjacking; sin CSP).
-  - [ ] S2 API sin encabezados de seguridad (`helmet`, ya previsto en `PLAN.md` §7); Swagger con un script en línea que una CSP bloquearía.
-  - [ ] S3 límites por IP saltables con IPv6 (un solo equipo puede tener millones de direcciones de un mismo bloque /64).
-  - [ ] S4 respuestas del panel y de la sesión (datos personales, token CSRF) sin `Cache-Control: no-store`.
-  - [ ] S5 spam: 10 reservas por hora por IP permiten hasta 240 al día desde una sola IP.
-- [ ] `/code-review` de `back_proyecto/src` y `front_proyecto/src` (corriendo).
-- [ ] `docs/seguridad.md` con la tabla "amenaza → cómo la evitamos".
+- [x] 5 hallazgos de seguridad corregidos (S1–S5): encabezados de seguridad en la web (CSP, anti-iframe) y en la API (`helmet`; Swagger arranca desde `/api/docs/iniciar.js`), límites por bloque /64 en IPv6, `no-store` en panel y sesión, y tope de 20 reservas por día por IP.
+- [x] `/code-review high` de `back_proyecto/src` y `front_proyecto/src`: 10 hallazgos; 8 corregidos y 2 documentados (`/api/salud` sin repositorio; el proxy solo es seguro en Vercel). Detalle en `docs/seguridad.md` §2.
+- [x] `back_proyecto/src/seguridad.test.ts`: inyección SQL, fraude en el pago simulado y XSS.
+- [x] `docs/seguridad.md`: tabla de 17 amenazas → cómo la evitamos → dónde está → qué prueba lo demuestra; hallazgos y riesgos aceptados.
+- [x] `CLAUDE.md` de `back_proyecto` y `front_proyecto` con las reglas nuevas (CSP, `grupoDeIp`, excepción de `/api/salud`).
+
+| Criterio de "listo" (`PLAN.md` §4) | Estado |
+|---|---|
+| Hallazgos corregidos | ✅ S1–S5 y 8 de `/code-review`, cada uno con su prueba. Las de IPv6 y tope diario se comprobaron quitando el arreglo: sin él, fallan |
+| Tabla "amenaza → cómo la evitamos" (inyección SQL, robo de contraseñas, fraude en pagos, spam, CSRF, XSS) | ✅ `docs/seguridad.md` (esas 6 y 11 más) |
+| Pruebas existentes | ✅ **145/145** en el back (19 nuevas); `typecheck` sin errores en los dos proyectos; `pnpm build` de la web correcto |
+| Nada se rompió | ✅ Chrome en local: páginas sin violaciones de CSP, horarios, login del panel, Swagger (13 rutas), iframe de `/admin` bloqueado, fechas imposibles en la URL, cerrar sesión sin red, sin desplazamiento horizontal a 360/768/1024/1440. **En Vercel** (`76c2d6c`): encabezados en la web y en la API, `no-store` en la sesión, Swagger en los dos dominios, páginas sin violaciones de CSP, service worker activo y 0 errores de instalación |
+
+Notas:
+- En producción no se probó el login del panel (la contraseña de Neon no está en esta computadora). En local sí funciona con la CSP; conviene que el equipo entre una vez a <https://courtify-b7sw.vercel.app/admin>.
+- Para la prueba local se usó una API temporal en el puerto 4100 con `ORIGENES_PERMITIDOS=http://localhost:3200` (variable de la terminal, sin tocar el `.env`). El login por `localhost:3200` con la API normal da 403 "Origen no permitido": es la revisión de `Origin` funcionando.
+- Los scripts de Chrome y `puppeteer-core` viven en una carpeta temporal, fuera del repositorio.
 
 ## Pendiente
 
-- [ ] Terminar la etapa 7 (ver arriba).
+- [ ] Aprobación de la etapa 7 por el equipo. Después, etapa 8 (despliegue final; ver `PLAN.md`).
 - [ ] [PENDIENTE: el alumno instala Courtify en su celular y en su computadora y lo prueba en modo avión]
 - [ ] (Opcional, de la etapa 4) Ajustar el calendario de `/reservar` para que quepa completo a 320 px.
 - [x] 2026-11-29: se borraron de la base de **desarrollo** (Docker) las 490 reservas "Cliente de carga". Quedan 15 reservas de prueba, entre ellas las 7 "peor caso" (sirven para volver a probar el panel con datos extremos). Neon (producción) no se tocó.
@@ -239,6 +248,10 @@ Notas:
 | 2026-11-29 | La app instalada abre en `/reservar`; el alcance es `/` | Etapa 6: lo que el cliente quiere al abrirla es reservar; con alcance `/` la landing, las legales y el panel también abren dentro de la app |
 | 2026-11-29 | Detector de conexión propio (`useEnLinea`, eventos `online`/`offline`), no `useOffline` de Next | Etapa 6: el de Next es experimental y pide activar una bandera; el nuestro son 20 líneas |
 | 2026-11-29 | Barra del sistema del color de la franja "proyecto escolar" (claro y oscuro); colores en hex en `src/pwa/colores.ts` | Etapa 6: el manifiesto y `theme-color` no aceptan variables CSS; son los mismos colores de `globals.css` |
+| 2026-11-29 | `helmet` 8.3.0 en la API, con CSP propia (scripts de la API y de jsDelivr), sin `upgrade-insecure-requests` | Etapa 7: ya estaba previsto en `PLAN.md` §7; esa directiva rompería Swagger en `http://localhost` y en Vercel todo es HTTPS |
+| 2026-11-29 | CSP de la web "sin nonces" (con `'unsafe-inline'`) en `next.config.ts` | Etapa 7: con nonces todas las páginas serían dinámicas; la defensa principal contra XSS es React |
+| 2026-11-29 | Límites: en IPv6 se cuenta por bloque /64; reservar tiene un segundo tope de 20 por día. Login sigue por IP (sin bloqueo por cuenta) | Etapa 7: revisión de los valores iniciales de la E3. Bloquear la cuenta dejaría a cualquiera dejar al admin fuera |
+| 2026-11-29 | El proxy de la web no se condicionó a `VERCEL=1`; se documentó que solo es seguro en Vercel | Etapa 7: si esa variable no llegara al proxy, se apagaría sin aviso el reenvío de la IP real en producción |
 
 ## Cómo ejecutar
 
@@ -266,7 +279,7 @@ pgAdmin: `localhost:5433`, usuario y contraseña del `.env`. Si una terminal no 
 
 ## Siguiente paso exacto
 
-1. El equipo abre <https://courtify-b7sw.vercel.app> en su celular y en su computadora, instala la app, la abre en modo avión y aprueba la etapa 6.
-2. El equipo decide cuándo se borran los datos de la demo (único `[PENDIENTE]` del aviso de privacidad).
-3. En una sesión nueva (después de `/clear`): *Lee CLAUDE.md, PLAN.md y PROGRESO.md y haz la etapa 7.*
+1. El equipo lee `docs/seguridad.md`, entra una vez al panel en <https://courtify-b7sw.vercel.app/admin> (para confirmar el login en producción con los encabezados nuevos) y aprueba la etapa 7.
+2. Siguen pendientes: instalar la app en un celular real y decidir cuándo se borran los datos de la demo (único `[PENDIENTE]` del aviso de privacidad).
+3. En una sesión nueva (después de `/clear`): *Lee CLAUDE.md, PLAN.md y PROGRESO.md y haz la etapa 8.*
 4. Cada `git push` a `main` vuelve a desplegar los dos proyectos de Vercel; en GitHub se ve el estado de cada uno (`Vercel – courtify-b7sw` y `Vercel`).
