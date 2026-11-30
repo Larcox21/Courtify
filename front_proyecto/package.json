@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "sw": "tsc -p tsconfig.sw.json",
+    "build": "pnpm sw && next build",
     "start": "next start",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit && tsc -p tsconfig.sw.json --noEmit",
     "api:tipos": "openapi-typescript http://localhost:4000/api/openapi.json -o src/lib/api/esquema.d.ts"
   },
   "dependencies": {

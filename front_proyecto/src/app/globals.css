@@ -120,6 +120,23 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* viewport-fit=cover (layout.tsx): con el celular acostado, el texto no queda bajo la muesca. */
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  /* Celular (/mobile-native): sin el destello gris al tocar (los botones ya tienen su estado :active)
+     y sin que el navegador agrande el texto al girar la pantalla. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* Responde al toque de inmediato: estos elementos nunca usan el doble toque para hacer zoom. */
+  a,
+  button,
+  label,
+  [role="button"] {
+    touch-action: manipulation;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -132,8 +149,11 @@
   text-decoration-line: underline;
   text-underline-offset: 4px;
   border-radius: var(--radius-sm);
-  &:hover {
-    color: var(--primary);
+  /* Solo con mouse: en pantallas táctiles el :hover se queda "pegado" después de tocar. */
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--primary);
+    }
   }
   &:active {
     opacity: 0.8;
@@ -141,6 +161,19 @@
   &:focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;
+  }
+}
+
+/*
+ * iPhone y iPad hacen zoom al tocar un campo con letra menor a 16 px y no regresan solos.
+ * Los campos de shadcn usan 14 px desde 768 px (iPad), así que en pantallas táctiles se fuerzan 16 px.
+ * Va fuera de @layer a propósito, para ganarle a la clase md:text-sm. Nunca se bloquea el zoom.
+ */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
   }
 }
 

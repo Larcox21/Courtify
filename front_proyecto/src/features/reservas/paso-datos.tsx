@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { RESPONSABLE } from "@/lib/sitio";
+import { useEnLinea } from "@/pwa";
 import { crearReserva, type ReservaCreada } from "./api";
 import { TarjetaResumen, type DatosResumen } from "./resumen-reserva";
 
@@ -29,6 +30,8 @@ export function PasoDatos({ espacioId, resumen, alVolver, alCrear, alConflicto }
   const [errores, setErrores] = useState<Errores>({});
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  // Sin conexión no se puede reservar: el botón se apaga y lo dice (CLAUDE.md, PWA).
+  const enLinea = useEnLinea();
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -119,9 +122,12 @@ export function PasoDatos({ espacioId, resumen, alVolver, alCrear, alConflicto }
         </div>
 
         <TarjetaResumen datos={resumen} titulo="Resumen">
-          <Button type="submit" size="lg" className="w-full" disabled={enviando}>
-            {enviando ? "Reservando…" : "Confirmar y simular anticipo"}
+          <Button type="submit" size="lg" className="w-full" disabled={enviando || !enLinea}>
+            {enviando ? "Reservando…" : enLinea ? "Confirmar y simular anticipo" : "Sin conexión"}
           </Button>
+          {!enLinea && (
+            <p className="text-sm text-muted-foreground">Necesitas Internet para reservar. Tus datos siguen aquí.</p>
+          )}
         </TarjetaResumen>
       </form>
     </div>

@@ -54,7 +54,7 @@ export function TarjetaResumen({ datos, titulo = "Tu reserva", children }: { dat
 /** Barra fija abajo en celular y tablet: el horario elegido, el total y el botón para seguir. */
 export function BarraResumen({ datos, children }: { datos: DatosResumen; children: ReactNode }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] backdrop-blur lg:hidden">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <div className="min-w-0 tabular-nums">
           <p className="font-semibold">{horario(datos.seleccion.inicio_min, datos.seleccion.fin_min)}</p>

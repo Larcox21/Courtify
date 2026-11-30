@@ -7,3 +7,6 @@ next-env.d.ts
 .vercel
 .env*
 !.env.example
+
+# Service worker compilado desde src/pwa/sw.ts (pnpm sw)
+/public/sw.js

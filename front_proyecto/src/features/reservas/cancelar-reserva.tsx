@@ -7,6 +7,7 @@ import { Campo } from "@/components/shared/campo";
 import { MensajeError } from "@/components/shared/mensaje-error";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useEnLinea } from "@/pwa";
 import { cancelarReserva } from "./api";
 
 /**
@@ -17,6 +18,7 @@ export function CancelarReserva() {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cancelada, setCancelada] = useState(false);
+  const enLinea = useEnLinea();
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -47,8 +49,8 @@ export function CancelarReserva() {
             <Campo id="correo" name="correo" etiqueta="Correo con el que reservaste" type="email" placeholder="correo@ejemplo.com" autoComplete="email" maxLength={200} required />
             <p className="text-sm text-muted-foreground">Puedes cancelar hasta 2 horas antes del inicio.</p>
             {error && <MensajeError titulo="No se pudo cancelar" mensaje={error} />}
-            <Button type="submit" size="lg" className="w-full" disabled={enviando}>
-              {enviando ? "Cancelando…" : "Cancelar reserva"}
+            <Button type="submit" size="lg" className="w-full" disabled={enviando || !enLinea}>
+              {enviando ? "Cancelando…" : enLinea ? "Cancelar reserva" : "Sin conexión"}
             </Button>
           </form>
         )}

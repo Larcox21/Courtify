@@ -1,0 +1,15 @@
+{
+  // Solo para el service worker: corre en un "worker", no en una página, así que usa los tipos de WebWorker
+  // en lugar de los del navegador (DOM). `pnpm sw` lo compila a public/sw.js (archivo generado, fuera de Git).
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "WebWorker"],
+    "types": [],
+    "strict": true,
+    "skipLibCheck": true,
+    "rootDir": "src/pwa",
+    "outDir": "public",
+    "removeComments": false
+  },
+  "files": ["src/pwa/sw.ts"]
+}
