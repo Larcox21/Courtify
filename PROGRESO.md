@@ -4,7 +4,7 @@
 
 ## Etapa actual
 
-**Etapa 6 (PWA) TERMINADA el 2026-11-29. Esperando aprobación para la etapa 7 (seguridad y calidad).** La etapa 5 se dio por aprobada al pedir la 6. Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app>.
+**Etapa 7 (seguridad y calidad) EN CURSO desde el 2026-11-29.** La etapa 6 se dio por aprobada al pedir la 7. Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app>.
 
 ## Hecho
 
@@ -147,9 +147,22 @@ Notas:
 - La página sin conexión se guarda al instalar el service worker. Si se cambia esa página, sube `VERSION` en `src/pwa/sw.ts` para que los celulares la vuelvan a guardar.
 - En esta computadora había otro servidor de Next en el puerto 3000 (no se tocó); las pruebas locales usaron el 3100. Los scripts de revisión y `puppeteer-core` viven en una carpeta temporal, fuera del repositorio.
 
+### Etapa 7: seguridad y calidad (en curso)
+- [x] Línea base: 126/126 pruebas y `typecheck` sin errores antes de cambiar nada.
+- [x] Revisión de seguridad de todo el código. `/security-review` solo revisa cambios pendientes y el árbol estaba limpio, así que se hizo a mano con su misma lista. `pnpm audit`: web sin vulnerabilidades; API con 1 moderada solo de desarrollo (`esbuild` viejo dentro de `drizzle-kit`, no llega a producción).
+- [x] Sin secretos en el historial de Git (solo los `.env.example`).
+- Hallazgos por corregir:
+  - [ ] S1 web sin encabezados de seguridad (`/admin` se podía abrir dentro de un iframe de otro sitio: clickjacking; sin CSP).
+  - [ ] S2 API sin encabezados de seguridad (`helmet`, ya previsto en `PLAN.md` §7); Swagger con un script en línea que una CSP bloquearía.
+  - [ ] S3 límites por IP saltables con IPv6 (un solo equipo puede tener millones de direcciones de un mismo bloque /64).
+  - [ ] S4 respuestas del panel y de la sesión (datos personales, token CSRF) sin `Cache-Control: no-store`.
+  - [ ] S5 spam: 10 reservas por hora por IP permiten hasta 240 al día desde una sola IP.
+- [ ] `/code-review` de `back_proyecto/src` y `front_proyecto/src` (corriendo).
+- [ ] `docs/seguridad.md` con la tabla "amenaza → cómo la evitamos".
+
 ## Pendiente
 
-- [ ] Aprobación de la etapa 6 por el equipo. Después, etapa 7 (seguridad y calidad; ver `PLAN.md`).
+- [ ] Terminar la etapa 7 (ver arriba).
 - [ ] [PENDIENTE: el alumno instala Courtify en su celular y en su computadora y lo prueba en modo avión]
 - [ ] (Opcional, de la etapa 4) Ajustar el calendario de `/reservar` para que quepa completo a 320 px.
 - [x] 2026-11-29: se borraron de la base de **desarrollo** (Docker) las 490 reservas "Cliente de carga". Quedan 15 reservas de prueba, entre ellas las 7 "peor caso" (sirven para volver a probar el panel con datos extremos). Neon (producción) no se tocó.
