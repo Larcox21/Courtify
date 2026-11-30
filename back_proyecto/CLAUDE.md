@@ -20,6 +20,10 @@ Si `docker` no está en el PATH de la terminal (se abrió antes de instalar Dock
 
 - TypeScript `strict`, ESM (`"type": "module"`): los imports locales terminan en `.js`.
 - Flujo: rutas → controlador → servicio → repositorio. Solo `*.repository.ts` consulta la base. Las reglas del negocio van en el servicio o en `*.reglas.ts` (funciones puras).
+  Única excepción: `GET /api/salud` (en `app.ts`) llama a `comprobarConexion()` de `db/conexion.ts` (un `SELECT 1`); no tiene reglas ni datos.
+- Seguridad (etapa 7): `shared/seguridad.ts` pone los encabezados con `helmet` (CSP: scripts solo de la API y de jsDelivr) y `no-store` en `/api/admin` y `/api/auth`.
+  No escribas `<script>` dentro de un HTML: la CSP lo bloquea (Swagger arranca con `/api/docs/iniciar.js`). Ver `docs/seguridad.md`.
+- Límites (`modules/auth/limites.ts`): se cuentan con `grupoDeIp(ipDelVisitante(req))` (en IPv6, por bloque /64).
 - Otro módulo se usa solo por su `index.ts`.
 - Errores esperados: lanza `ErrorApp` (`src/shared/errores.ts`) con estado HTTP y código fijo.
 - Entradas de afuera: valida con el esquema Zod del módulo usando `validar()`.

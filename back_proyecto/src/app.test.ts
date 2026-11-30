@@ -29,6 +29,14 @@ describe("API: rutas generales", () => {
     expect(JSON.stringify(respuesta.body)).not.toMatch(/stack|SyntaxError/);
   });
 
+  it("un cuerpo con un charset que no aceptamos responde 415, no 500", async () => {
+    const respuesta = await api()
+      .post("/api/reservas")
+      .set("Content-Type", "application/json; charset=latin1")
+      .send('{"espacio_id":1}');
+    esperarError(respuesta, 415, "DATOS_INVALIDOS");
+  });
+
   it("no anuncia que el servidor es Express", async () => {
     const respuesta = await api().get("/api/salud");
     expect(respuesta.headers["x-powered-by"]).toBeUndefined();

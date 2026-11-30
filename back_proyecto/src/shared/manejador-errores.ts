@@ -31,6 +31,12 @@ export const manejadorDeErrores: ErrorRequestHandler = (error: unknown, _req, re
     res.status(413).json({ error: { codigo: "DEMASIADO_GRANDE", mensaje: "El cuerpo es demasiado grande" } });
     return;
   }
+  // Otros problemas al leer el cuerpo (charset o compresión que no aceptamos, envío cortado): es culpa
+  // de la petición, no del servidor, así que se responde con su código 4xx y no con un 500.
+  if (esErrorDelCuerpo(error) && error.status >= 400 && error.status < 500) {
+    res.status(error.status).json({ error: { codigo: "DATOS_INVALIDOS", mensaje: "No se pudo leer el cuerpo de la petición" } });
+    return;
+  }
 
   console.error("Error inesperado:", error);
   res.status(500).json({ error: { codigo: "ERROR_INTERNO", mensaje: "Ocurrió un error inesperado" } });

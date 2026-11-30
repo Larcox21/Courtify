@@ -16,6 +16,8 @@ export function proxy(request: NextRequest) {
   encabezados.delete("x-reenvio-secreto");
 
   // En Vercel, x-forwarded-for lo escribe Vercel (borra el que mande el cliente).
+  // OJO: esto solo es seguro en Vercel. En otro hosting, el visitante podría mandar un x-forwarded-for
+  // inventado y esta función lo firmaría con el secreto (ver docs/seguridad.md, "condiciones").
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const secreto = process.env.SECRETO_REENVIO;
   if (ip && secreto) {

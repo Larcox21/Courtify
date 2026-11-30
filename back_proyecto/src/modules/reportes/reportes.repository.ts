@@ -38,7 +38,10 @@ export async function espaciosConHorario(sedeId?: number) {
     .orderBy(asc(espacios.id));
 }
 
-/** Minutos reservados por cancha y por día. */
+/**
+ * Minutos reservados por cancha y por día. Solo de canchas activas, igual que `espaciosConHorario`:
+ * si se contaran las inactivas, la ocupación por día podría pasar del 100 %.
+ */
 export async function minutosReservados(rango: Rango) {
   return db
     .select({
@@ -48,7 +51,7 @@ export async function minutosReservados(rango: Rango) {
     })
     .from(reservas)
     .innerJoin(espacios, eq(espacios.id, reservas.espacio_id))
-    .where(condicionesDe(rango))
+    .where(and(condicionesDe(rango), eq(espacios.activo, true)))
     .groupBy(reservas.espacio_id, reservas.fecha);
 }
 

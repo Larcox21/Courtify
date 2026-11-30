@@ -1,5 +1,8 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
+import { db } from "../../db/conexion.js";
 import { reiniciarBase } from "../../db/pruebas/ayudantes.js";
+import { espacios } from "../../db/schema.js";
 import { api, crearUsuariosDePrueba, esperarError, iniciarSesionComo, mananaEnMexico } from "../../shared/pruebas-http.js";
 import { cancelarConCodigo, crearReserva } from "../reservas/index.js";
 import { esquemasReportes } from "./index.js";
@@ -84,6 +87,21 @@ describe("reportes del panel", () => {
     const respuesta = await pedir("ingresos", "admin");
     expect(respuesta.status).toBe(200);
     expect(respuesta.body.periodo.desde).toMatch(/^\d{4}-\d{2}-01$/);
+  });
+
+  it("con una sola fecha, la otra sale del mes de esa fecha (no del mes actual)", async () => {
+    const soloDesde = await pedir("ingresos", "admin", { desde: "2030-01-10" });
+    expect(soloDesde.status).toBe(200);
+    expect(soloDesde.body.periodo).toEqual({ desde: "2030-01-10", hasta: "2030-01-31" });
+    const soloHasta = await pedir("ingresos", "admin", { hasta: "2030-02-20" });
+    expect(soloHasta.body.periodo).toEqual({ desde: "2030-02-01", hasta: "2030-02-20" });
+  });
+
+  it("una cancha desactivada no cuenta en la ocupación por día (no pasa del 100 %)", async () => {
+    await db.update(espacios).set({ activo: false }).where(eq(espacios.id, 4)); // tenía 3 h reservadas
+    const reporte = esquemasReportes.ocupacionSchema.parse((await pedir("ocupacion", "admin", { desde: manana, hasta: manana })).body);
+    expect(reporte.por_espacio).toHaveLength(6);
+    expect(reporte.por_dia).toEqual([{ fecha: manana, horas_reservadas: 3, horas_disponibles: 84, porcentaje: 3.6 }]);
   });
 
   it("el rol consulta no puede ver reportes (403)", async () => {

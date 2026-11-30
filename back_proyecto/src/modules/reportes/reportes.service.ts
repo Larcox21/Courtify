@@ -14,11 +14,14 @@ import {
   type Ocupacion,
 } from "./reportes.schemas.js";
 
-/** Rango pedido; si falta una fecha se usa el mes actual (en México). */
+/**
+ * Rango pedido. Sin fechas: el mes actual (en México). Con una sola fecha: la otra sale del mes
+ * de esa fecha (solo "desde" el 10 de enero → del 10 al 31 de enero).
+ */
 function rangoDe(usuario: UsuarioSesion, filtros: FiltrosReporte, instante: Date): repositorio.Rango {
-  const mesActual = mesDe(momentoEnMexico(instante).fecha);
-  const desde = filtros.desde ?? mesActual.desde;
-  const hasta = filtros.hasta ?? mesActual.hasta;
+  const mes = mesDe(filtros.desde ?? filtros.hasta ?? momentoEnMexico(instante).fecha);
+  const desde = filtros.desde ?? mes.desde;
+  const hasta = filtros.hasta ?? mes.hasta;
   const dias = diasEntre(desde, hasta) + 1;
   if (dias < 1) throw datosInvalidos("La fecha 'desde' debe ser anterior o igual a 'hasta'");
   if (dias > MAX_DIAS_REPORTE) throw datosInvalidos(`El periodo puede tener como máximo ${MAX_DIAS_REPORTE} días`);
