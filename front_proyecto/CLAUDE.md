@@ -26,7 +26,8 @@ pnpm dlx shadcn@latest add <componente>   # agrega un componente de shadcn/ui (s
   La landing (`/`) se regenera cada 5 min (`revalidate = 300`); si la API no responde, se muestra sin la sección de sedes.
 - Las páginas de `src/app` solo componen features (`src/features/{landing,reservas,legal,auth,admin}`); cada feature exporta lo público en su `index.ts`.
 - `/reservar?cancha=ID&fecha=AAAA-MM-DD` abre el formulario en esa cancha y ese día (lo usa la landing); si no sirven, se ignoran.
-- Un dato real que falta (responsable, correo, domicilio) se muestra con `<Pendiente>` (`components/shared/pendiente.tsx`) y se anota en `PROGRESO.md`.
+- El nombre del sitio (Courtify) y los datos del responsable del aviso de privacidad viven solo en `src/lib/sitio.ts`.
+- Un dato real que falta se muestra con `<Pendiente>` (`components/shared/pendiente.tsx`) y se anota en `PROGRESO.md`.
 - La landing y las páginas legales siguen las reglas de `/hallmark`: el sello y las decisiones están al inicio de `globals.css`.
 - Colores y tipografía **solo** en `src/app/globals.css` (el modo oscuro sigue al sistema). No pongas colores sueltos en los componentes.
 - Botones, campos y horarios miden al menos 44 px de alto (ya ajustado en `components/ui`). Nada depende de hover.

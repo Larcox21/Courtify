@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { NOMBRE_SITIO } from "@/lib/sitio";
 
 // Sin "inline-flex" aquí: cada enlace decide cuándo se muestra (hidden sm:inline-flex), si no, "hidden" pierde.
 const estiloEnlace =
@@ -17,7 +18,7 @@ export function NavegacionPublica() {
           href="/"
           className="inline-flex min-h-11 items-center rounded-md text-lg font-semibold whitespace-nowrap focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
-          Reserva de canchas
+          {NOMBRE_SITIO}
         </Link>
         <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-2">
           <Link href="/reservar/cancelar" className={`${estiloEnlace} hidden whitespace-nowrap sm:inline-flex`}>

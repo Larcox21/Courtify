@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Pendiente } from "@/components/shared/pendiente";
+import { NOMBRE_SITIO, RESPONSABLE } from "@/lib/sitio";
 import { DocumentoLegal, Lista, Seccion } from "./documento-legal";
 
 // Texto de la ley consultado el 2026-11-29 en el PDF de la Cámara de Diputados (texto vigente, última reforma DOF 14-11-2025).
@@ -7,7 +8,8 @@ const LEY_URL = "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf";
 
 /**
  * Aviso de privacidad integral. Sigue el artículo 15 de la LFPDPPP (lo que debe contener, como mínimo)
- * y describe solo lo que el sistema hace de verdad. Lo que falta del alumno va como <Pendiente>.
+ * y describe solo lo que el sistema hace de verdad. Los datos del responsable vienen de lib/sitio.ts;
+ * lo que todavía falta va como <Pendiente>.
  */
 export function AvisoPrivacidad() {
   return (
@@ -22,7 +24,7 @@ export function AvisoPrivacidad() {
       }
     >
       <p>
-        Este aviso explica qué datos personales recaba este sitio, para qué los usa y cómo puedes ejercer tus derechos,
+        Este aviso explica qué datos personales recaba {NOMBRE_SITIO}, para qué los usa y cómo puedes ejercer tus derechos,
         según la{" "}
         <a href={LEY_URL} className="enlace" target="_blank" rel="noreferrer">
           Ley Federal de Protección de Datos Personales en Posesión de los Particulares
@@ -32,12 +34,15 @@ export function AvisoPrivacidad() {
 
       <Seccion id="responsable" titulo="Quién es responsable de tus datos">
         <p>
-          El responsable es <Pendiente>nombre completo del alumno responsable</Pendiente>, estudiante del Instituto
-          Tecnológico de Puebla, que hizo este sitio como proyecto de la materia Introducción a las TIC (TIP-1017).
+          El responsable es {RESPONSABLE.nombre}, estudiante del Instituto Tecnológico de Puebla, que hizo{" "}
+          {NOMBRE_SITIO} como proyecto de la materia Introducción a las TIC (TIP-1017).
         </p>
         <p>
-          Domicilio para recibir avisos: <Pendiente>domicilio del responsable</Pendiente>. Correo de contacto:{" "}
-          <Pendiente>correo de contacto del responsable</Pendiente>.
+          Domicilio para recibir avisos: {RESPONSABLE.domicilio}. Correo de contacto:{" "}
+          <a href={`mailto:${RESPONSABLE.correo}`} className="enlace break-all">
+            {RESPONSABLE.correo}
+          </a>
+          .
         </p>
       </Seccion>
 
@@ -108,7 +113,10 @@ export function AvisoPrivacidad() {
         <p>
           Puedes pedir <strong>acceso</strong> a tus datos, su <strong>rectificación</strong> si están mal, su{" "}
           <strong>cancelación</strong> o tu <strong>oposición</strong> a que los usemos. Escribe a{" "}
-          <Pendiente>correo de contacto del responsable</Pendiente> con:
+          <a href={`mailto:${RESPONSABLE.correo}`} className="enlace break-all">
+            {RESPONSABLE.correo}
+          </a>{" "}
+          con:
         </p>
         <Lista>
           <li>Tu nombre y el correo con el que reservaste.</li>

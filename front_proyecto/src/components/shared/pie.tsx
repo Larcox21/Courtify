@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NOMBRE_SITIO } from "@/lib/sitio";
 
 const grupos = [
   {
@@ -30,7 +31,7 @@ export function Pie() {
     <footer className="border-t bg-card">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 md:grid-cols-3 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
         <div className="space-y-3 md:col-span-3 lg:col-span-1">
-          <p className="text-xl font-semibold">Reserva de canchas</p>
+          <p className="text-xl font-semibold">{NOMBRE_SITIO}</p>
           <p className="max-w-sm text-sm text-muted-foreground">
             Proyecto escolar con datos ficticios y pago simulado.
           </p>

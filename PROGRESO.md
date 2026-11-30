@@ -112,13 +112,14 @@ Notas:
 - [x] Aviso de privacidad **simplificado** en el paso 2 de `/reservar` (art. 16 fr. II: se pide cuando los datos se recaban en línea).
 - [x] `/terminos`: demo escolar, reglas de reserva (con las constantes del código), anticipo simulado sin tarjeta, cancelación, uso permitido y sin garantías.
 - [x] Mismo sistema visual: colores y letra solo en `globals.css` (solo se tiñeron 3 blancos puros con 0.005 de croma, no se nota). Se agregaron `overflow-x: clip`, el estilo `enlace`, selección y barra de desplazamiento con los colores del tema, y movimiento reducido. El botón de shadcn ya no usa `transition-all`.
+- [x] 2026-11-29: el equipo dio los datos del responsable (Marco Alejandro Ortega Ortega, Puebla, Puebla, alejandromarco163@gmail.com) y eligió el nombre **Courtify**. Están en un solo archivo, `front_proyecto/src/lib/sitio.ts`, y se usan en el aviso de privacidad, el aviso simplificado, los términos, la barra, el pie y el título de las pestañas.
 - [x] `/hallmark`: `sloplint` con capturas reales. Landing: **0 FAIL** (queda un aviso descartado por escrito: la ventana de 93 palabras incluye los enlaces del pie). En las páginas legales se descartaron por escrito las reglas de portada (títulos grandes, secciones con imagen) porque son documentos largos; sí se corrigió el ancho de línea (35rem). Se corrigió un error real que encontró: en celular se veían "Cancelar una reserva" y "Personal" en el menú (`hidden` perdía contra `inline-flex`).
 
 | Criterio de "listo" (`PLAN.md` §4) | Estado |
 |---|---|
 | Responsiva | ✅ Sin desplazamiento horizontal en `/`, `/privacidad` y `/terminos` a 320, 360, 768, 1024 y 1440 px (Chrome automatizado); también 1920 px en la landing. Revisado en modo claro y oscuro |
 | Accesible | ✅ Con Tab, todos los enlaces y botones de la landing muestran foco visible; controles de 44 px; títulos en orden (h1 → h2 → h3); el selector de sede usa `aria-pressed`; nada depende de hover |
-| Sin testimonios ni cifras inventadas | ✅ Ninguno. Los datos reales que faltan aparecen como `[PENDIENTE: …]` visibles |
+| Sin testimonios ni cifras inventadas | ✅ Ninguno. El único dato real que falta (cuándo se borran los datos) aparece como `[PENDIENTE: …]` visible |
 | Pruebas existentes | ✅ 126/126 en el back; `typecheck` sin errores; `pnpm build` de la web correcto |
 
 Notas:
@@ -138,8 +139,6 @@ Notas:
 - [PENDIENTE: el alumno confirma con los dueños los datos reales que quieran usar (nombres de canchas, horario, precios); mientras tanto se usan datos de ejemplo]
 - [PENDIENTE: el alumno muestra el sistema terminado al dueño del negocio y documenta su opinión]
 - [PENDIENTE: la rúbrica pide un cronograma en la Planeación; el equipo lo llena en el reporte (etapa 9)]
-- [PENDIENTE: nombre completo del alumno responsable de los datos, para el aviso de privacidad (`features/legal/aviso-privacidad.tsx`) y el aviso simplificado (`features/reservas/paso-datos.tsx`)]
-- [PENDIENTE: domicilio para recibir avisos y correo de contacto del responsable (aviso de privacidad y términos)]
 - [PENDIENTE: cuándo se borran los datos de la demo (por ejemplo, al terminar el semestre), para la sección "Cuánto tiempo los guardamos"]
 - [PENDIENTE: confirmar con La Bombonera y la Liga San Andrés Cholula que se puede usar su nombre en la demo pública]
 
@@ -196,7 +195,8 @@ Notas:
 
 | 2026-11-29 | Etapa 5 con el sistema visual existente (`globals.css`) en lugar de un tema nuevo de Hallmark | El `CLAUDE.md` pide el mismo sistema visual y los colores en un solo lugar |
 | 2026-11-29 | La "imagen" de la portada son las horas libres reales, no fotos de banco | Fotos genéricas harían pensar que son las sedes reales |
-| 2026-11-29 | Nombre visible "Reserva de canchas" (no "Courtify", que solo es el nombre del repositorio y de Vercel) | No había un nombre de marca decidido; se cambia en `navegacion-publica.tsx` y `pie.tsx` |
+| 2026-11-29 | Nombre visible **Courtify** (también en el título de las pestañas: "Página \| Courtify") | Lo decidió el equipo; se cambia en `front_proyecto/src/lib/sitio.ts` |
+| 2026-11-29 | El domicilio del aviso de privacidad es "Puebla, Puebla" | Lo decidió el responsable; el art. 15 pide un domicilio y se puede detallar después en `lib/sitio.ts` |
 | 2026-11-29 | Aviso de privacidad según la LFPDPPP de 2025 (no la de 2010) | La ley de 2010 se abrogó; la autoridad ahora es la Secretaría Anticorrupción y Buen Gobierno |
 | 2026-11-29 | Los datos que faltan del responsable se ven en la página como `[PENDIENTE: …]` | Regla de honestidad: no se inventan nombre, domicilio ni correo |
 
@@ -227,6 +227,6 @@ pgAdmin: `localhost:5433`, usuario y contraseña del `.env`. Si una terminal no 
 ## Siguiente paso exacto
 
 1. El equipo revisa la landing, `/privacidad` y `/terminos` (en local o en <https://courtify-b7sw.vercel.app> después del push) y aprueba la etapa 5.
-2. El alumno llena los `[PENDIENTE]` del aviso de privacidad cuando tenga los datos (o los da y se cambian en una sesión corta).
+2. El equipo decide cuándo se borran los datos de la demo (único `[PENDIENTE]` del aviso de privacidad).
 3. En una sesión nueva (después de `/clear`): *Lee CLAUDE.md, PLAN.md y PROGRESO.md y haz la etapa 6.*
 4. Cada `git push` a `main` vuelve a desplegar los dos proyectos de Vercel; en GitHub se ve el estado de cada uno (`Vercel – courtify-b7sw` y `Vercel`).

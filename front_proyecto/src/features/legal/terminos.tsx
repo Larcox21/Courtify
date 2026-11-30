@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Pendiente } from "@/components/shared/pendiente";
 import { DIAS_DE_ANTICIPACION, MAX_BLOQUES, PORCENTAJE_ANTICIPO } from "@/features/reservas";
+import { NOMBRE_SITIO, RESPONSABLE } from "@/lib/sitio";
 import { DocumentoLegal, Lista, Seccion } from "./documento-legal";
 
 /** Términos y condiciones de la demo. Solo describe reglas que el sistema aplica de verdad. */
@@ -26,7 +26,8 @@ export function Terminos() {
 
       <Seccion id="que-es" titulo="Qué es este sitio">
         <p>
-          Es un proyecto de la materia Introducción a las TIC (TIP-1017) del Instituto Tecnológico de Puebla. No es un
+          {NOMBRE_SITIO} es un proyecto de la materia Introducción a las TIC (TIP-1017) del Instituto Tecnológico de
+          Puebla, hecho por {RESPONSABLE.nombre}. No es un
           servicio comercial ni el sitio oficial de las sedes que aparecen. Las direcciones, los horarios y los precios
           son de ejemplo, y los datos guardados son ficticios.
         </p>
@@ -90,7 +91,10 @@ export function Terminos() {
       <Seccion id="contacto" titulo="Cambios y contacto">
         <p>
           Si cambian estos términos, la nueva versión aparece en esta página con su fecha. Dudas:{" "}
-          <Pendiente>correo de contacto del responsable</Pendiente>.
+          <a href={`mailto:${RESPONSABLE.correo}`} className="enlace break-all">
+            {RESPONSABLE.correo}
+          </a>
+          .
         </p>
       </Seccion>
     </DocumentoLegal>
