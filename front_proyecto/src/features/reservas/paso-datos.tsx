@@ -22,7 +22,8 @@ type Props = {
   alConflicto: (mensaje: string) => void;
 };
 
-type Errores = Partial<Record<"cliente_nombre" | "cliente_correo" | "cliente_telefono" | "acepta_terminos", string>>;
+const CAMPOS = ["cliente_nombre", "cliente_correo", "cliente_telefono", "acepta_terminos"] as const;
+type Errores = Partial<Record<(typeof CAMPOS)[number], string>>;
 
 /** Paso 2: nombre, correo, teléfono (opcional) y aceptar los términos. El anticipo es simulado. */
 export function PasoDatos({ espacioId, resumen, alVolver, alCrear, alConflicto }: Props) {
@@ -58,10 +59,12 @@ export function PasoDatos({ espacioId, resumen, alVolver, alCrear, alConflicto }
 
     if (r.ok) return alCrear(r.datos);
     if (r.estado === 409) return alConflicto(r.mensaje);
-    // Errores por campo (400): la API dice cuál campo falló y por qué.
+    // Errores por campo (400): la API dice cuál campo falló y por qué. Solo se marcan los campos
+    // que están en esta pantalla; si falló otro dato (p. ej. la fecha), se muestra el mensaje de la API.
     const porCampo: Errores = {};
-    for (const [campo, mensajes] of Object.entries(r.detalles ?? {})) {
-      porCampo[campo as keyof Errores] = mensajes[0];
+    for (const campo of CAMPOS) {
+      const mensaje = r.detalles?.[campo]?.[0];
+      if (mensaje) porCampo[campo] = mensaje;
     }
     setErrores(porCampo);
     setErrorGeneral(Object.keys(porCampo).length > 0 ? "Revisa los campos marcados en rojo." : r.mensaje);

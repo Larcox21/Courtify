@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import { fijarTokenCsrf } from "@/lib/api/cliente";
 import { cerrarSesion, obtenerSesion, type Sesion, type Usuario } from "./api";
 
@@ -46,7 +47,14 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   useEffect(revisar, [revisar]);
 
   const salir = useCallback(async () => {
-    await cerrarSesion();
+    const r = await cerrarSesion();
+    // Si la API no cerró la sesión (sin Internet, 403...), no se finge que se cerró: en una
+    // computadora compartida, el siguiente que abra /admin seguiría entrando con esta sesión.
+    // 401 sí cuenta como cerrada: la sesión ya no existía.
+    if (!r.ok && r.estado !== 401) {
+      toast.error(`No se pudo cerrar la sesión. ${r.mensaje}`);
+      return;
+    }
     fijarTokenCsrf(null);
     setEstado({ tipo: "sin-sesion" });
   }, []);

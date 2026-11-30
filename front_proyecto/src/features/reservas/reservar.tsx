@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { MensajeError } from "@/components/shared/mensaje-error";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ahoraEnMexico, sumarDias } from "@/lib/fecha-mx";
+import { ahoraEnMexico, esFechaReal, sumarDias } from "@/lib/fecha-mx";
 import { obtenerSedes, type Bloque, type ReservaCreada, type Sede } from "./api";
 import { Confirmacion } from "./confirmacion";
 import { PasoDatos } from "./paso-datos";
@@ -20,10 +20,10 @@ type EstadoSedes = { tipo: "cargando" } | { tipo: "error"; mensaje: string } | {
 /** Cancha y fecha que llegan en la URL (p. ej. desde la landing). Si no sirven, se ignoran. */
 export type ReservaInicial = { canchaId?: number; fecha?: string };
 
-/** La fecha de la URL solo se usa si está entre hoy y 30 días adelante (hoy en México). */
+/** La fecha de la URL solo se usa si es un día real entre hoy y 30 días adelante (hoy en México). */
 function fechaInicial(fecha: string | undefined): string {
   const hoy = ahoraEnMexico().fecha;
-  const valida = fecha !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(fecha) && fecha >= hoy && fecha <= sumarDias(hoy, DIAS_DE_ANTICIPACION);
+  const valida = fecha !== undefined && esFechaReal(fecha) && fecha >= hoy && fecha <= sumarDias(hoy, DIAS_DE_ANTICIPACION);
   return valida ? fecha : hoy;
 }
 
@@ -42,10 +42,12 @@ export function Reservar({ inicial = {} }: { inicial?: ReservaInicial }) {
   useEffect(() => {
     obtenerSedes().then((r) => {
       if (!r.ok) return setSedes({ tipo: "error", mensaje: r.mensaje });
-      setSedes({ tipo: "listo", sedes: r.datos });
+      // Una sede sin canchas activas no se muestra: no habría nada que reservar en ella.
+      const conCanchas = r.datos.filter((s) => s.espacios.length > 0);
+      setSedes({ tipo: "listo", sedes: conCanchas });
       // Si la URL trae una cancha que existe, se abre en esa; si no, en la primera.
-      const pedida = r.datos.find((s) => s.espacios.some((c) => c.id === inicial.canchaId));
-      const sede = pedida ?? r.datos[0];
+      const pedida = conCanchas.find((s) => s.espacios.some((c) => c.id === inicial.canchaId));
+      const sede = pedida ?? conCanchas[0];
       setSedeId(sede?.id ?? null);
       setCanchaId(pedida ? (inicial.canchaId ?? null) : (sede?.espacios[0]?.id ?? null));
     });

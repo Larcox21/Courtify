@@ -57,3 +57,8 @@ export function fechaATexto(fecha: Date): string {
   const d = String(fecha.getDate()).padStart(2, "0");
   return `${fecha.getFullYear()}-${m}-${d}`;
 }
+
+/** "2026-11-30" sí; "2026-11-40" o "2026-02-30" no (ese día no existe). */
+export function esFechaReal(fecha: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(fecha) && fechaATexto(textoAFecha(fecha)) === fecha;
+}

@@ -14,7 +14,8 @@ import { Sedes } from "./sedes";
  */
 export async function Landing() {
   const respuesta = await obtenerSedesEnServidor();
-  const sedes = respuesta.ok ? respuesta.datos : null;
+  // Una sede sin canchas activas no se muestra (no tendría precio ni horas libres).
+  const sedes = respuesta.ok ? respuesta.datos.filter((s) => s.espacios.length > 0) : null;
 
   return (
     <>
