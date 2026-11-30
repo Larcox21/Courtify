@@ -4,7 +4,7 @@
 
 ## Etapa actual
 
-**Etapa 5 (landing, aviso de privacidad y términos) TERMINADA el 2026-11-29. Esperando aprobación para la etapa 6 (PWA).** La etapa 4 se dio por aprobada al pedir la 5. Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app>.
+**Etapa 6 (PWA) TERMINADA el 2026-11-29. Esperando aprobación para la etapa 7 (seguridad y calidad).** La etapa 5 se dio por aprobada al pedir la 6. Web: <https://courtify-b7sw.vercel.app> · API: <https://courtify-six.vercel.app>.
 
 ## Hecho
 
@@ -126,9 +126,31 @@ Notas:
 - No se revisó en un celular real ni con lector de pantalla. Los scripts de revisión y `puppeteer-core` viven en una carpeta temporal, fuera del repositorio.
 - `/reservar` a **320 px** (menos que el mínimo de 360 que pide el proyecto): el calendario de la etapa 4 mide 350 px. Antes provocaba desplazamiento horizontal; con `overflow-x: clip` ya no, pero la flecha de "mes siguiente" queda recortada unos 17 px. A 360 px y más está bien.
 
+### Etapa 6: PWA (en `front_proyecto/`, con `/mobile-native`)
+- [x] Manifiesto `src/app/manifest.ts` → `/manifest.webmanifest`: nombre Courtify, `scope: "/"`, abre en `/reservar`, `display: standalone`, colores del tema.
+- [x] Iconos propios (una cancha vista desde arriba, verde del tema): 192, 512 y 512 *maskable* en `public/iconos/`, `app/apple-icon.png` (180) e `app/icon.svg` (pestaña; reemplaza el `favicon.ico` de la plantilla). Fuente en `src/pwa/iconos/*.svg`, exportados con Chrome sin instalar nada.
+- [x] Service worker en TypeScript (`src/pwa/sw.ts`, con `tsconfig.sw.json` y los tipos de WebWorker), compilado con `tsc` a `public/sw.js` dentro de `pnpm build` (Vercel lo hace solo). Sin librería: Serwist evaluado y descartado (ver `PLAN.md` §7).
+- [x] Qué guarda: solo `/sin-conexion` (con su CSS y JS), los iconos y `/_next/static`. **Nunca** `/api`, `/admin` ni páginas con datos. Sin conexión, cualquier página (incluido `/admin`) muestra `/sin-conexion`.
+- [x] Sin conexión no se puede reservar y la app lo avisa: franja "Sin conexión" en todas las páginas (`role="status"`) y los botones de reservar y cancelar se apagan y dicen "Sin conexión"; lo escrito en el formulario no se pierde. Al volver el Internet, todo regresa solo.
+- [x] Encabezados de `/sw.js` según la guía de Next.js (`no-cache`, tipo y CSP). El service worker solo se registra en producción; en `pnpm dev` se quita.
+- [x] `/mobile-native` (solo lo táctil): `theme-color` claro y oscuro (color de la franja escolar), `viewport-fit=cover` con márgenes `safe-area` (cuerpo y barra fija del resumen), sin destello gris al tocar, `touch-action: manipulation`, campos de 16 px en pantallas táctiles (evita el zoom de iPhone/iPad; el zoom nunca se bloquea), `hover` del estilo `enlace` solo con mouse, `appleWebApp` para iPhone. En escritorio no cambia nada (los márgenes `safe-area` valen 0).
+
+| Criterio de "listo" (`PLAN.md` §4) | Estado |
+|---|---|
+| Instalable en celular y computadora, verificada en Chrome DevTools › Application | ✅ Con Chrome automatizado (CDP, lo mismo que muestra la pestaña Application), en local (`pnpm build && next start`) **y en <https://courtify-b7sw.vercel.app>**: manifiesto sin errores, **0 errores de instalación**, service worker `activated` con alcance `/` y controlando la página |
+| Sin conexión se comporta según la regla | ✅ En los dos: `/reservar`, `/admin` y `/privacidad` sin red → página "Sin conexión" con estilos; `fetch('/api/sedes')` sin red falla (no sale del caché); Cache Storage después de usar `/reservar`, `/admin`, `/admin/reportes` y `/api/sedes` → 0 entradas de `/api` o `/admin`; paso 2 de reservar y cancelar con el botón apagado sin red y encendido al volver |
+| Responsiva | ✅ `/sin-conexion` sin desplazamiento horizontal a 360, 768, 1024 y 1440 px |
+| Pruebas existentes | ✅ `pnpm typecheck` (web + service worker) y `pnpm build` correctos; el back no cambió (126/126 de la etapa 5) |
+
+Notas:
+- **No se instaló en un celular real.** "Instalable" se comprobó con los criterios de Chrome; falta que el alumno lo instale en su celular (Android: menú › Instalar app; iPhone: Compartir › Agregar a inicio) y en su computadora (icono de instalar en la barra de Chrome o Edge). Las reglas de `/mobile-native` (destello, zoom, muesca) solo se ven en un celular de verdad.
+- La página sin conexión se guarda al instalar el service worker. Si se cambia esa página, sube `VERSION` en `src/pwa/sw.ts` para que los celulares la vuelvan a guardar.
+- En esta computadora había otro servidor de Next en el puerto 3000 (no se tocó); las pruebas locales usaron el 3100. Los scripts de revisión y `puppeteer-core` viven en una carpeta temporal, fuera del repositorio.
+
 ## Pendiente
 
-- [ ] Aprobación de la etapa 5 por el equipo. Después, etapa 6 (PWA; ver `PLAN.md`).
+- [ ] Aprobación de la etapa 6 por el equipo. Después, etapa 7 (seguridad y calidad; ver `PLAN.md`).
+- [ ] [PENDIENTE: el alumno instala Courtify en su celular y en su computadora y lo prueba en modo avión]
 - [ ] (Opcional, de la etapa 4) Ajustar el calendario de `/reservar` para que quepa completo a 320 px.
 - [x] 2026-11-29: se borraron de la base de **desarrollo** (Docker) las 490 reservas "Cliente de carga". Quedan 15 reservas de prueba, entre ellas las 7 "peor caso" (sirven para volver a probar el panel con datos extremos). Neon (producción) no se tocó.
 
@@ -199,6 +221,11 @@ Notas:
 | 2026-11-29 | El domicilio del aviso de privacidad es "Puebla, Puebla" | Lo decidió el responsable; el art. 15 pide un domicilio y se puede detallar después en `lib/sitio.ts` |
 | 2026-11-29 | Aviso de privacidad según la LFPDPPP de 2025 (no la de 2010) | La ley de 2010 se abrogó; la autoridad ahora es la Secretaría Anticorrupción y Buen Gobierno |
 | 2026-11-29 | Los datos que faltan del responsable se ven en la página como `[PENDIENTE: …]` | Regla de honestidad: no se inventan nombre, domicilio ni correo |
+| 2026-11-29 | Service worker propio en TypeScript, sin Serwist | Etapa 6: Serwist pide 3 paquetes y esbuild; lo nuestro son ~100 líneas que se pueden explicar |
+| 2026-11-29 | El service worker no guarda páginas, solo `/sin-conexion`, iconos y `/_next/static` | Etapa 6: los horarios cambian todo el tiempo y no se deben guardar datos personales; mostrar horarios viejos sin conexión engañaría al cliente |
+| 2026-11-29 | La app instalada abre en `/reservar`; el alcance es `/` | Etapa 6: lo que el cliente quiere al abrirla es reservar; con alcance `/` la landing, las legales y el panel también abren dentro de la app |
+| 2026-11-29 | Detector de conexión propio (`useEnLinea`, eventos `online`/`offline`), no `useOffline` de Next | Etapa 6: el de Next es experimental y pide activar una bandera; el nuestro son 20 líneas |
+| 2026-11-29 | Barra del sistema del color de la franja "proyecto escolar" (claro y oscuro); colores en hex en `src/pwa/colores.ts` | Etapa 6: el manifiesto y `theme-color` no aceptan variables CSS; son los mismos colores de `globals.css` |
 
 ## Cómo ejecutar
 
@@ -226,7 +253,7 @@ pgAdmin: `localhost:5433`, usuario y contraseña del `.env`. Si una terminal no 
 
 ## Siguiente paso exacto
 
-1. El equipo revisa la landing, `/privacidad` y `/terminos` (en local o en <https://courtify-b7sw.vercel.app> después del push) y aprueba la etapa 5.
+1. El equipo abre <https://courtify-b7sw.vercel.app> en su celular y en su computadora, instala la app, la abre en modo avión y aprueba la etapa 6.
 2. El equipo decide cuándo se borran los datos de la demo (único `[PENDIENTE]` del aviso de privacidad).
-3. En una sesión nueva (después de `/clear`): *Lee CLAUDE.md, PLAN.md y PROGRESO.md y haz la etapa 6.*
+3. En una sesión nueva (después de `/clear`): *Lee CLAUDE.md, PLAN.md y PROGRESO.md y haz la etapa 7.*
 4. Cada `git push` a `main` vuelve a desplegar los dos proyectos de Vercel; en GitHub se ve el estado de cada uno (`Vercel – courtify-b7sw` y `Vercel`).

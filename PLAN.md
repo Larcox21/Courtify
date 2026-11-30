@@ -230,6 +230,8 @@ Las versiones exactas se confirman con la documentación oficial al empezar cada
 
 **Etapa 5:** sin dependencias nuevas. La revisión visual de `/hallmark` usó `puppeteer-core` instalado en una carpeta temporal, fuera del repositorio.
 
+**Etapa 6:** sin dependencias nuevas. El service worker se compila con el `typescript` que ya estaba (`tsconfig.sw.json`). **Serwist evaluado y descartado:** su versión actual (9.6) sí soporta Turbopack, pero pide `serwist` + `@serwist/turbopack` + `esbuild` y una ruta extra para servir el service worker; lo que necesitamos (guardar una página sin conexión e ignorar `/api` y `/admin`) son unas 100 líneas propias que el alumno puede leer y explicar. Los iconos se exportaron de un SVG propio con Chrome sin instalar nada.
+
 | Proyecto | Paquete | Para qué | Por qué no otra cosa |
 |---|---|---|---|
 | back | `express` | Servidor HTTP | Lo decidió el equipo; ligero |
@@ -249,7 +251,7 @@ Las versiones exactas se confirman con la documentación oficial al empezar cada
 | front | `sonner` (vía shadcn/ui) | Avisos cortos (código copiado, reserva cancelada, horario ganado por otro) | **Se usa (E4)**, sin `next-themes` |
 | front | `openapi-fetch` | Cliente pequeño que usa los tipos generados | **Se usa (E4)**: si una ruta o un campo no coincide con la API, falla la compilación |
 | front (dev) | `openapi-typescript` | Generar los tipos del OpenAPI | Lo decidió el equipo |
-| front | Service worker | PWA | **Propuesta:** escribirlo en TS y compilarlo con `tsc` a `public/sw.js`, siguiendo la guía oficial de Next.js (sin librería). En E6 se evalúa Serwist: solo se usa si su integración con la versión actual de Next.js (Turbopack) es estable y nos ahorra código |
+| front | Service worker | PWA | **Hecho (E6):** `src/pwa/sw.ts` compilado con `tsc` a `public/sw.js`, siguiendo la guía oficial de Next.js, sin librería. Serwist se descartó: 3 paquetes más para algo que son ~100 líneas (ver arriba) |
 
 ## 8. Decisiones de diseño y riesgos a verificar
 

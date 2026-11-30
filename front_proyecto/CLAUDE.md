@@ -6,8 +6,9 @@ Reglas de esta carpeta. Las generales están en el `CLAUDE.md` de la raíz.
 
 ```bash
 pnpm dev            # web en http://localhost:3000 (necesita la API en API_URL, por defecto localhost:4000)
-pnpm build          # compilación de producción (la que corre Vercel)
-pnpm typecheck      # tipos de rutas de Next + tsc --noEmit
+pnpm build          # compila el service worker (pnpm sw) y luego la web (lo que corre Vercel)
+pnpm sw             # solo el service worker: src/pwa/sw.ts → public/sw.js (generado, fuera de Git)
+pnpm typecheck      # tipos de rutas de Next + tsc --noEmit (web y service worker)
 pnpm api:tipos      # regenera src/lib/api/esquema.d.ts desde http://localhost:4000/api/openapi.json
 pnpm dlx shadcn@latest add <componente>   # agrega un componente de shadcn/ui (solo los que se usen)
 ```
@@ -34,3 +35,15 @@ pnpm dlx shadcn@latest add <componente>   # agrega un componente de shadcn/ui (s
 - Fechas y horas: `src/lib/fecha-mx.ts` (hoy y ahora en `America/Mexico_City`) y `src/lib/formato.ts`. La API revisa todo de nuevo.
 - Un solo `<Toaster />` (Sonner) en `app/layout.tsx`; `toast()` solo desde manejadores de clic.
 - Revisa cada pantalla a 360, 768, 1024 y 1440 px sin desplazamiento horizontal.
+
+## PWA (`src/pwa`, etapa 6)
+
+- `app/manifest.ts` (alcance `/`, abre en `/reservar`) e iconos en `public/iconos/` + `app/apple-icon.png` + `app/icon.svg`.
+  Los PNG salen de `src/pwa/iconos/*.svg` (cómo regenerarlos: `README.md`). Colores en hex en `src/pwa/colores.ts`
+  (son los de `globals.css`; el manifiesto no acepta variables CSS).
+- Service worker **sin librería**: `src/pwa/sw.ts` con su propio `tsconfig.sw.json` (tipos de WebWorker). El `tsconfig.json`
+  principal lo excluye. Se registra solo en producción; en `pnpm dev` se quita cualquiera que haya quedado.
+- El service worker **nunca** guarda `/api`, `/admin` ni páginas. Solo guarda `/sin-conexion`, los iconos y `/_next/static`.
+  Si cambias lo que se guarda al instalar, sube `VERSION` en `sw.ts`.
+- Sin conexión no se reserva ni se cancela: `useEnLinea()` apaga esos botones y `AvisoSinConexion` (en el layout) lo dice.
+- Para probar la PWA: `pnpm build && pnpm start` y Chrome DevTools › Application (Manifest, Service workers, Cache storage).
