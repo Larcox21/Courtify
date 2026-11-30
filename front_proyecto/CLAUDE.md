@@ -35,6 +35,9 @@ pnpm dlx shadcn@latest add <componente>   # agrega un componente de shadcn/ui (s
 - Fechas y horas: `src/lib/fecha-mx.ts` (hoy y ahora en `America/Mexico_City`) y `src/lib/formato.ts`. La API revisa todo de nuevo.
 - Un solo `<Toaster />` (Sonner) en `app/layout.tsx`; `toast()` solo desde manejadores de clic.
 - Revisa cada pantalla a 360, 768, 1024 y 1440 px sin desplazamiento horizontal.
+- Seguridad (etapa 7): `next.config.ts` manda CSP y otros encabezados en todas las páginas, menos `/api` (trae los de la API).
+  Solo se cargan archivos del propio dominio: no agregues scripts, fuentes ni imágenes de otros sitios sin cambiar la CSP.
+  Nunca uses `dangerouslySetInnerHTML`. Ver `docs/seguridad.md`.
 
 ## PWA (`src/pwa`, etapa 6)
 
