@@ -60,7 +60,7 @@ Para `encargado` y `consulta`, la API **siempre** filtra por la sede del usuario
 - **Validación:** cada entrada se valida con Zod en el servidor. Fechas `YYYY-MM-DD`; horas en minutos desde las 00:00 (`600` = 10:00).
 - **CSRF:** toda petición del panel que cambia algo (`POST`, `PATCH`, `DELETE` con sesión) lleva el encabezado `X-CSRF-Token` con el token de `/api/auth/login` o `/api/auth/sesion`, y además se revisa el encabezado `Origin`.
 - **Cookie de sesión:** `HttpOnly; Secure; SameSite=Lax; Path=/`. El navegador no puede leerla con JavaScript.
-- **Límites:** guardados en la tabla `limites` por clave (p. ej. `login:IP`, `reserva:IP`, `cancelar:IP`) con la IP real del visitante.
+- **Límites:** guardados en la tabla `limites` por clave (`login:IP`, `reservar:IP`, `reservar-dia:IP`, `cancelar:IP`) con la IP real del visitante. Login 10 cada 15 min; reservar 10 por hora **y** 20 por día; cancelar 10 cada 15 min. En IPv6 se cuenta por bloque /64 (etapa 7).
 - **Formato de error**, igual en todas las rutas:
 
   ```json

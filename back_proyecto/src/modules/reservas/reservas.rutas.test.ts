@@ -1,6 +1,9 @@
 /** Rutas públicas de reservas por HTTP: formato de las respuestas, privacidad y límites. */
+import { like, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
+import { db } from "../../db/conexion.js";
 import { reiniciarBase } from "../../db/pruebas/ayudantes.js";
+import { limites } from "../../db/schema.js";
 import { api, esperarError, mananaEnMexico } from "../../shared/pruebas-http.js";
 import { esquemasReservas } from "./index.js";
 
@@ -111,6 +114,34 @@ describe("límites de intentos con la IP real", () => {
     }
     const respuesta = await api().post("/api/reservas").send(cuerpoReserva({ inicio_min: h(20), fin_min: h(21) }));
     esperarError(respuesta, 429, "DEMASIADOS_INTENTOS");
+  });
+
+  it("frena el spam de reservas por día: la 21.ª en 24 horas responde 429 aunque haya pasado la hora", async () => {
+    const reservar = (espacio_id: number, hora: number) =>
+      api().post("/api/reservas").send(cuerpoReserva({ espacio_id, inicio_min: h(hora), fin_min: h(hora + 1) }));
+    // Simula que ya pasó la hora: el tope por hora vuelve a empezar, el diario no.
+    const pasaUnaHora = () =>
+      db.update(limites).set({ ventana_inicio: sql`now() - interval '2 hours'` }).where(like(limites.clave, "reservar:%"));
+
+    for (let i = 0; i < 10; i++) expect((await reservar(1, 8 + i)).status).toBe(201);
+    await pasaUnaHora();
+    for (let i = 0; i < 10; i++) expect((await reservar(2, 8 + i)).status).toBe(201);
+    await pasaUnaHora();
+
+    esperarError(await reservar(3, 8), 429, "DEMASIADOS_INTENTOS");
+  });
+
+  it("en IPv6, todas las direcciones del mismo bloque /64 comparten el límite", async () => {
+    const desde = (ip: string) =>
+      api()
+        .post("/api/reservas/cancelar")
+        .set("X-IP-Visitante", ip)
+        .set("X-Reenvio-Secreto", "secreto-solo-para-pruebas")
+        .send({ codigo: "AAAA-BBBB", correo: "x@ejemplo.com" });
+    for (let i = 1; i <= 10; i++) expect((await desde(`2001:db8:1:2::${i}`)).status).toBe(404);
+
+    esperarError(await desde("2001:db8:1:2:aaaa:bbbb:cccc:dddd"), 429, "DEMASIADOS_INTENTOS");
+    expect((await desde("2001:db8:1:3::1")).status).toBe(404); // otro bloque: otro visitante
   });
 
   it("no se puede esquivar el límite inventando la IP sin el secreto de la web", async () => {
